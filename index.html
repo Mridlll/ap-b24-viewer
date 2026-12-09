@@ -67,10 +67,10 @@
 </header>
 <main>
   <section id="overview" class="tab on">
-    <div class="note">Each panel shows the runs over time. Solid lines carry AP; dashed lines are the same future without AP. Switch to <b>Change with AP</b> to see AP's effect alone (each AP run minus its twin).</div>
+    <div class="note">Each panel shows the runs over time. Solid lines carry AP; dashed lines are the same future without AP. Switch to <b>Change with AP</b> to see AP's effect alone (each AP run minus its twin, which has the same people, incomes and trade, so population growth cancels out). <b>Change per person</b> divides that by India's population in the same year: AP's effect for each Indian, so a bigger 2050 population does not make AP look bigger.</div>
     <div class="card" style="margin-bottom:16px">
       <div style="display:flex; gap:24px; flex-wrap:wrap; align-items:center">
-        <div style="min-width:260px"><div class="seg" id="ov-mode"><button data-v="level" class="on">Levels</button><button data-v="twin">Change with AP</button></div></div>
+        <div style="min-width:260px"><div class="seg" id="ov-mode"><button data-v="level" class="on">Levels</button><button data-v="twin">Change with AP</button><button data-v="pp">Change per person</button></div></div>
         <div id="ov-runs" style="display:flex; gap:18px; flex-wrap:wrap"></div>
       </div>
     </div>
@@ -126,7 +126,7 @@
       <div class="card">
         <label class="blk">Search variables</label><input type="text" id="e-q" value="India AP|Water" placeholder="e.g. Cropland, Pulses, Emissions">
         <label class="blk">Variable (<span id="e-n"></span>)</label><select id="e-var" size="12"></select>
-        <label class="blk">Show</label><div class="seg" id="e-mode"><button data-v="level" class="on">Levels</button><button data-v="twin">Change with AP</button></div>
+        <label class="blk">Show</label><div class="seg" id="e-mode"><button data-v="level" class="on">Levels</button><button data-v="twin">Change with AP</button><button data-v="pp">Change per person</button></div>
         <label class="blk">Runs</label><div id="e-runs"></div>
       </div>
       <div>
@@ -215,14 +215,34 @@ const layout = (title, ytitle, extra = {}) => Object.assign({
   xaxis: { gridcolor: "#eef1f4" }, legend: { orientation: "h", y: -0.15 }, hovermode: "x unified", paper_bgcolor: "#fff", plot_bgcolor: "#fff" }, extra);
 const CFG = { displaylogo: false, responsive: true, modeBarButtonsToRemove: ["lasso2d", "select2d"] };
 
+// Per-person view: (AP run minus twin) divided by India's population in that run and year (million people).
+// Only for totals; rates, shares, yields and indices have no per-person form.
+const PP = [
+  [/^(million ha|Mha)( wrt 1995)?$/, 1e4, "m2 of land per person"],
+  [/^(Mha\/yr|Mha per yr|million ha\/yr)$/, 1e4, "m2 per person per year"],
+  [/^Mt (.+)\/yr$/, 1e3, "kg $1 per person per year"], [/^Mt\/yr$/, 1e3, "kg per person per year"], [/^Mt (.+)$/, 1e3, "kg $1 per person"],
+  [/^Gt (.+)\/yr$/, 1e6, "kg $1 per person per year"], [/^Gt (.+)$/, 1e6, "kg $1 per person"],
+  [/^km3\/yr$/, 1e3, "m3 of water per person per year"], [/^km3$/, 1e3, "m3 of water per person"],
+  [/^Mm3\/yr$/, 1, "m3 per person per year"], [/^Mm3$/, 1, "m3 per person"],
+  [/^million US\$2017\/yr$/, 1, "US$2017 per person per year"], [/^EJ\/yr$/, 1e3, "GJ per person per year"] ];
+function perPerson(v) {
+  const u = DATA.units[v] || ""; if (/per ha|\/ha|capita|share|Index|index|%/.test(u)) return null;
+  for (const [re, f, lab] of PP) if (re.test(u)) return { f, unit: u.replace(re, lab) };
+  return null;
+}
+function yLabel(v, mode) {
+  if (mode === "pp") { const p = perPerson(v); return p ? p.unit : DATA.units[v]; }
+  return (mode === "twin" ? "change, " : "") + DATA.units[v];
+}
 function modelTraces(v, ids, mode, yMax = 2100, transform = (x, y) => x) {
   const out = [];
   for (const r of RUNS.filter(r => ids.includes(r.id))) {
     let s = series(v, r.id); if (!s) continue;
-    if (mode === "twin") { if (!r.ap) continue; const b = series(v, r.twin); if (!b) continue; s = s.map((x, i) => x == null || b[i] == null ? null : x - b[i]); }
+    if (mode === "twin" || mode === "pp") { if (!r.ap) continue; const b = series(v, r.twin); if (!b) continue; s = s.map((x, i) => x == null || b[i] == null ? null : x - b[i]); }
+    if (mode === "pp") { const pp = perPerson(v), pop = series("Population", r.id); if (!pp || !pop) continue; s = s.map((x, i) => x == null || !pop[i] ? null : x * pp.f / pop[i]); }
     const xs = [], ys = [];
     DATA.years.forEach((y, i) => { if (y <= yMax && s[i] != null) { xs.push(y); ys.push(transform(s[i], y)); } });
-    out.push({ meta: r.id, x: xs, y: ys, name: r.label + (mode === "twin" ? " minus twin" : ""), mode: "lines", line: { color: runColor(r), dash: dash(r), width: 2.4 } });
+    out.push({ meta: r.id, x: xs, y: ys, name: r.label + (mode === "twin" ? " minus twin" : mode === "pp" ? " minus twin, per person" : ""), mode: "lines", line: { color: runColor(r), dash: dash(r), width: 2.4 } });
   }
   return out;
 }
@@ -236,7 +256,7 @@ function drawOverview() {
   if (!grid.children.length) grid.innerHTML = OVERVIEW.filter(([v]) => DATA.values[v]).map((_, i) => `<div class="card"><div id="ov${i}" class="chart"></div></div>`).join("");
   OVERVIEW.filter(([v]) => DATA.values[v]).forEach(([v, t], i) => {
     const tr = modelTraces(v, ids, STATE.ov, 2060);
-    Plotly.react("ov" + i, tr, layout(t, (STATE.ov === "twin" ? "change, " : "") + DATA.units[v], { showlegend: false, margin: { l: 56, r: 10, t: 40, b: 30 } }), CFG);
+    Plotly.react("ov" + i, tr, layout(t + (STATE.ov === "pp" && !perPerson(v) ? " (already a rate; no per-person view)" : ""), yLabel(v, STATE.ov), { showlegend: false, margin: { l: 56, r: 10, t: 40, b: 30 } }), CFG);
   });
 }
 function drawYields() {
@@ -284,7 +304,7 @@ function fillVars() {
 function drawExplore() {
   const v = $("#e-var").value; if (!v) return;
   const ids = checked("e"), tr = modelTraces(v, ids, STATE.e, 2100);
-  Plotly.react("e-chart", tr, layout(v, (STATE.e === "twin" ? "change, " : "") + DATA.units[v]), CFG);
+  Plotly.react("e-chart", tr, layout(v + (STATE.e === "pp" && !perPerson(v) ? " (already a rate or share; no per-person view)" : ""), yLabel(v, STATE.e)), CFG);
   const yrs = [2020, 2030, 2050, 2100], idx = yrs.map(y => DATA.years.indexOf(y));
   $("#e-table").innerHTML = `<table><tr><th>Run</th>${yrs.map(y => `<th class="num">${y}</th>`).join("")}</tr>` +
     tr.map(t => `<tr><td>${t.name}</td>${yrs.map(y => { const i = t.x.indexOf(y); return `<td class="num">${i < 0 ? "" : (+t.y[i]).toLocaleString(undefined, { maximumSignificantDigits: 4 })}</td>`; }).join("")}</tr>`).join("") + "</table>";
