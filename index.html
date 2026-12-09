@@ -50,7 +50,7 @@
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   ul.settings li { margin: 6px 0; }
   footer { color: var(--muted); font-size: 12.5px; padding: 0 32px 32px; max-width: 1400px; margin: 0 auto; }
-  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } main, header, footer { padding-left: 16px; padding-right: 16px; } }
+  @media (max-width: 860px) { .grid, #adopt-wrap { grid-template-columns: 1fr !important; } main, header, footer { padding-left: 16px; padding-right: 16px; } }
 </style>
 </head>
 <body>
@@ -72,6 +72,16 @@
       <div style="display:flex; gap:24px; flex-wrap:wrap; align-items:center">
         <div style="min-width:260px"><div class="seg" id="ov-mode"><button data-v="level" class="on">Levels</button><button data-v="twin">Change with AP</button></div></div>
         <div id="ov-runs" style="display:flex; gap:18px; flex-wrap:wrap"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap:20px; align-items:start" id="adopt-wrap">
+        <div><div id="adopt-chart" style="height:300px"></div></div>
+        <div>
+          <h3>Plate adoption path</h3>
+          <p style="margin:0 0 10px; font-size:13.5px">How far India's diet has moved from today's plate to the target plate in each year. Before 2025 every run eats the model's historical diet; from 2050 the whole population eats the target plate. AP sits inside the plate, so it phases in on the same path.</p>
+          <div id="adopt-table"></div>
+        </div>
       </div>
     </div>
     <div class="small-multiples" id="ov-grid"></div>
@@ -157,7 +167,22 @@ const OVERVIEW = [
   ["Productivity|Landuse Intensity Indicator Tau", "Tau, land-use intensity index (yield growth)"],
   ["India AP|Net exports|Rice", "Rice net exports"],
   ["India AP|Emergency import|Soybean", "Emergency import, soybean"],
-  ["India AP|Settings|Diet scale-up share (fader form 3)", "Diet scale-up share"] ];
+];
+const ADOPT_VAR = "India AP|Settings|Diet scale-up share (fader form 3)";
+function drawAdoption() {
+  const s = RUNS.filter(r => r.id.startsWith("b24")).map(r => series(ADOPT_VAR, r.id)).find(x => x);
+  if (!s) return;
+  const yrs = [], pct = [];
+  DATA.years.forEach((y, i) => { if (y >= 2015 && y <= 2060) { yrs.push(y); pct.push(s[i] * 100); } });
+  Plotly.react("adopt-chart", [{ x: yrs, y: pct, mode: "lines+markers+text", line: { color: "#0b6e6e", width: 3, shape: "linear" },
+      marker: { size: 8, color: "#0b6e6e" }, text: pct.map((p, i) => yrs[i] >= 2025 && yrs[i] <= 2050 ? p + "%" : ""), textposition: "top left",
+      hovertemplate: "%{x}: %{y}% of the way to the plate<extra></extra>", showlegend: false }],
+    layout("Share of the target plate adopted", "% of the way to the plate", { yaxis: { title: { text: "%" }, range: [0, 112], gridcolor: "#eef1f4" }, margin: { l: 50, r: 16, t: 44, b: 36 } }), CFG);
+  const rows = DATA.years.map((y, i) => [y, s[i]]).filter(([y]) => y >= 2025 && y <= 2050);
+  $("#adopt-table").innerHTML = `<table><tr><th>Year</th><th class="num">Plate adopted</th><th class="num">AP, 2,000 kcal plate</th><th class="num">AP, 2,400 kcal plate and BAU</th></tr>` +
+    rows.map(([y, f]) => `<tr><td>${y}</td><td class="num">${Math.round(f * 100)}%</td><td class="num">${Math.round(150 * f)} kcal</td><td class="num">${Math.round(250 * f)} kcal</td></tr>`).join("") +
+    `</table><div class="src">AP figures are the staple kcal it replaces per person per day at each step. The two BAU runs marked 'old' used an earlier linear ramp starting in 2030.</div>`;
+}
 const SETTINGS = [
   "Plates: ICMR-NIN Dietary Guidelines 2024 vegetarian plates at 2,000 kcal (My Plate for the Day) and 2,400 kcal (Annexure V, moderate-work man 55 kg); MAgPIE 4.14.2.",
   "AP replaces 150 kcal (2,000 plate) or 250 kcal (2,400 plate and BAU) of staples, cereals first, calorie for calorie. The AP blend draws on soybean, pulses and sugarcane.",
@@ -275,7 +300,7 @@ function drawSettings() {
 }
 function drawAll() {
   const t = document.querySelector(".tab.on").id;
-  if (t === "overview") drawOverview(); if (t === "yields") drawYields(); if (t === "irr") drawIrr(); if (t === "explore") drawExplore(); if (t === "settings") drawSettings();
+  if (t === "overview") { drawAdoption(); drawOverview(); } if (t === "yields") drawYields(); if (t === "irr") drawIrr(); if (t === "explore") drawExplore(); if (t === "settings") drawSettings();
 }
 function seg(id, key) {
   document.querySelectorAll(`#${id} button`).forEach(b => b.addEventListener("click", () => {
