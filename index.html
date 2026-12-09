@@ -87,6 +87,8 @@
       <div>
         <div class="card"><div id="y-chart" class="chart"></div>
           <div class="src" id="y-src"></div></div>
+        <div class="card" style="margin-top:16px"><div id="y-tau" class="chart" style="height:320px"></div>
+          <div class="src">Tau is the model's land-use intensity index for India's crops (about 0.9 in 1995), rising as the model invests in yield growth (technological change). The model's yields are its crop-model yields times tau, so tau is where yield growth comes from. It is one index for all crops in India.</div></div>
       </div>
     </div>
   </section>
@@ -132,6 +134,9 @@ const CROPS = {
   sugr_cane: ["Sugar cane", "Sugarcane"], potato: ["Potatoes", "Potato"] };
 const PADDY_TO_MILLED = 203.62 / 135.76;
 const PALETTE = { veg2000: "#2a7f62", veg2400: "#1f5fa8", bau_b24: "#b04a2f", bau_b23: "#8a8f96" };
+// irrigated in blues, rainfed in oranges, one shade per run family; AP solid, no AP dashed
+const WATER_COL = { irrigated: { veg2000: "#00a5cf", veg2400: "#1d3fbf", bau_b24: "#5e60ce", bau_b23: "#90b4c8" },
+                    rainfed:   { veg2000: "#f4a300", veg2400: "#d9480f", bau_b24: "#c2185b", bau_b23: "#d7b89c" } };
 const OVERVIEW = [
   ["Resources|Land Cover|+|Cropland", "Cropland"],
   ["Resources|Land Cover|Cropland|Croparea|++|Irrigated", "Irrigated crop area"],
@@ -141,7 +146,7 @@ const OVERVIEW = [
   ["India AP|Crop area|Pulses|rainfed", "Pulses area, rainfed"],
   ["Resources|Land Cover|+|Forest", "Forest"],
   ["Emissions|GHG|Land|Agriculture", "Agricultural emissions"],
-  ["Productivity|Yield-increasing technological change crops", "Yield investment index (tau growth)"],
+  ["Productivity|Landuse Intensity Indicator Tau", "Tau, land-use intensity index (yield growth)"],
   ["India AP|Net exports|Rice", "Rice net exports"],
   ["India AP|Emergency import|Soybean", "Emergency import, soybean"],
   ["India AP|Settings|Diet scale-up share (fader form 3)", "Diet scale-up share"] ];
@@ -184,7 +189,7 @@ function modelTraces(v, ids, mode, yMax = 2100, transform = (x, y) => x) {
     if (mode === "twin") { if (!r.ap) continue; const b = series(v, r.twin); if (!b) continue; s = s.map((x, i) => x == null || b[i] == null ? null : x - b[i]); }
     const xs = [], ys = [];
     DATA.years.forEach((y, i) => { if (y <= yMax && s[i] != null) { xs.push(y); ys.push(transform(s[i], y)); } });
-    out.push({ x: xs, y: ys, name: r.label + (mode === "twin" ? " minus twin" : ""), mode: "lines", line: { color: runColor(r), dash: dash(r), width: 2.4 } });
+    out.push({ meta: r.id, x: xs, y: ys, name: r.label + (mode === "twin" ? " minus twin" : ""), mode: "lines", line: { color: runColor(r), dash: dash(r), width: 2.4 } });
   }
   return out;
 }
@@ -206,7 +211,12 @@ function drawYields() {
   const conv = (x, y) => x * DATA.wm[k] / mcAt(y) * 1000 / (k === "rice_pro" ? PADDY_TO_MILLED : 1);
   for (const w of waters) {
     const v = w === "All water" ? `India AP|Realised yield|All water|${cn}` : `India AP|Realised yield|${cn}|${w}`;
-    modelTraces(v, ids, "level", 2060, conv).forEach(t => { t.name += w === "All water" ? "" : ` (${w})`; if (w !== "All water") t.line.width = 1.4; tr.push(t); });
+    modelTraces(v, ids, "level", 2060, conv).forEach(t => {
+      if (w !== "All water") {
+        t.line.color = WATER_COL[w][family(t.meta)]; t.line.width = 2.2;
+        t.name += w === "irrigated" ? " (irrigated)" : " (rainfed)";
+      }
+      tr.push(t); });
   }
   const g = DATA.gov.filter(d => d.crop === k && d.quantity !== "irrigated_share");
   const marks = { "Actual yield (ASG 2024-25 / UPAg)": ["circle", "#1c2430"], "NITI Aayog projection, business as usual": ["diamond", "#d08a00"], "NITI Aayog projection, high growth": ["star", "#7a3fb0"] };
@@ -217,6 +227,8 @@ function drawYields() {
               text: d.map(x => x.crop_year), hovertemplate: "%{text}: %{y:,.0f} kg/ha<extra>" + s + "</extra>" });
   }
   Plotly.react("y-chart", tr, layout(`${lab}: model against government`, "kg of product per harvested ha"), CFG);
+  Plotly.react("y-tau", modelTraces("Productivity|Landuse Intensity Indicator Tau", ids, "level", 2060),
+               layout("Tau: the model's yield-growth index for India's crops", "index"), CFG);
   $("#y-src").innerHTML = (g.length ? sources(g) : "No government series for this crop.") + "<br>" + SETTINGS[SETTINGS.length - 1];
 }
 function drawIrr() {
@@ -268,7 +280,9 @@ fetch("data.json").then(r => r.json()).then(d => {
   RUNS = d.runs.slice().sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   const cropOpts = Object.entries(CROPS).map(([k, [, l]]) => `<option value="${k}">${l}</option>`).join("");
   $("#y-crop").innerHTML = cropOpts; $("#i-crop").innerHTML = cropOpts;
-  $("#y-water").innerHTML = ["All water", "irrigated", "rainfed"].map((w, i) => `<label class="chk"><input type="checkbox" name="yw" value="${w}" ${i ? "" : "checked"}>${w === "All water" ? "All land" : w[0].toUpperCase() + w.slice(1)}</label>`).join("");
+  const wsw = { "All water": "#1c2430", irrigated: "#1d3fbf", rainfed: "#d9480f" };
+  $("#y-water").innerHTML = ["All water", "irrigated", "rainfed"].map((w, i) => `<label class="chk"><input type="checkbox" name="yw" value="${w}" ${i ? "" : "checked"}>
+     <span class="sw" style="border-color:${wsw[w]}"></span>${w === "All water" ? "All land (run colours)" : w === "irrigated" ? "Irrigated (blues)" : "Rainfed (oranges)"}</label>`).join("");
   document.querySelectorAll("input[name=yw]").forEach(i => i.addEventListener("change", drawAll));
   const noOld = RUNS.filter(r => !r.id.startsWith("b23")).map(r => r.id);
   runChecks($("#ov-runs"), "ov", noOld); runChecks($("#y-runs"), "y", noOld); runChecks($("#i-runs"), "i", noOld); runChecks($("#e-runs"), "e");
