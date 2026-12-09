@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AP land-use runs, India</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #1c2430; --muted: #5d6b7a; --line: #e3e7ec;
+    --accent: #0b6e6e; --accent-soft: #e3f1f0; --warn: #9a5b00; --warn-soft: #fff4e0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, system-ui, sans-serif; }
+  header { background: #0f2a3a; color: #fff; padding: 22px 32px 0; }
+  header h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+  header p { margin: 6px 0 16px; color: #b9c8d3; font-size: 14px; max-width: 980px; }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav button { background: transparent; color: #cfdbe4; border: 0; padding: 10px 16px; font: 500 14px Inter, sans-serif;
+               border-radius: 8px 8px 0 0; cursor: pointer; }
+  nav button.on { background: var(--bg); color: var(--ink); }
+  main { padding: 24px 32px 48px; max-width: 1400px; margin: 0 auto; }
+  .tab { display: none; } .tab.on { display: block; }
+  .grid { display: grid; grid-template-columns: 290px 1fr; gap: 20px; align-items: start; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .card h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  label.blk { display: block; font-weight: 600; font-size: 13px; margin: 14px 0 6px; }
+  label.blk:first-child { margin-top: 0; }
+  select, input[type=text] { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: 14px Inter, sans-serif; background: #fff; }
+  select[size] { height: auto; }
+  .chk { display: flex; align-items: center; gap: 8px; font-size: 13.5px; margin: 4px 0; cursor: pointer; }
+  .sw { width: 22px; height: 0; border-top: 3px solid; display: inline-block; }
+  .sw.dash { border-top-style: dashed; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { flex: 1; border: 0; background: #fff; padding: 7px 6px; font: 500 13px Inter, sans-serif; cursor: pointer; color: var(--muted); }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .chart { height: 470px; }
+  .src { font-size: 13px; color: var(--muted); margin-top: 12px; }
+  .src a { color: var(--accent); }
+  .note { background: var(--accent-soft); border-radius: 10px; padding: 12px 16px; font-size: 13.5px; margin-bottom: 18px; }
+  .note.warn { background: var(--warn-soft); }
+  .small-multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; }
+  .small-multiples .card { padding: 12px 14px; }
+  .small-multiples .chart { height: 300px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  ul.settings li { margin: 6px 0; }
+  footer { color: var(--muted); font-size: 12.5px; padding: 0 32px 32px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } main, header, footer { padding-left: 16px; padding-right: 16px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Alternative proteins in India's food future: MAgPIE land-use runs</h1>
+  <p>CEEW working results, batch b24 (9 Dec 2026). Vegetarian ICMR-NIN plates at 2,000 and 2,400 kcal and business as usual, each with and without alternative proteins (AP). All figures for India. Not for citation.</p>
+  <nav id="nav">
+    <button data-t="overview" class="on">Overview</button>
+    <button data-t="yields">Yields vs government</button>
+    <button data-t="irr">Irrigated share vs government</button>
+    <button data-t="explore">All variables</button>
+    <button data-t="settings">Settings and sources</button>
+  </nav>
+</header>
+<main>
+  <section id="overview" class="tab on">
+    <div class="note">Each panel shows the runs over time. Solid lines carry AP; dashed lines are the same future without AP. Switch to <b>Change with AP</b> to see AP's effect alone (each AP run minus its twin).</div>
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex; gap:24px; flex-wrap:wrap; align-items:center">
+        <div style="min-width:260px"><div class="seg" id="ov-mode"><button data-v="level" class="on">Levels</button><button data-v="twin">Change with AP</button></div></div>
+        <div id="ov-runs" style="display:flex; gap:18px; flex-wrap:wrap"></div>
+      </div>
+    </div>
+    <div class="small-multiples" id="ov-grid"></div>
+  </section>
+
+  <section id="yields" class="tab">
+    <div class="grid">
+      <div class="card">
+        <label class="blk">Crop</label><select id="y-crop"></select>
+        <label class="blk">Model series</label><div id="y-water"></div>
+        <label class="blk">Runs</label><div id="y-runs"></div>
+      </div>
+      <div>
+        <div class="card"><div id="y-chart" class="chart"></div>
+          <div class="src" id="y-src"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="irr" class="tab">
+    <div class="grid">
+      <div class="card">
+        <label class="blk">Crop</label><select id="i-crop"></select>
+        <label class="blk">Runs</label><div id="i-runs"></div>
+      </div>
+      <div><div class="card"><div id="i-chart" class="chart"></div><div class="src" id="i-src"></div></div></div>
+    </div>
+  </section>
+
+  <section id="explore" class="tab">
+    <div class="grid">
+      <div class="card">
+        <label class="blk">Search variables</label><input type="text" id="e-q" value="India AP|Water" placeholder="e.g. Cropland, Pulses, Emissions">
+        <label class="blk">Variable (<span id="e-n"></span>)</label><select id="e-var" size="12"></select>
+        <label class="blk">Show</label><div class="seg" id="e-mode"><button data-v="level" class="on">Levels</button><button data-v="twin">Change with AP</button></div>
+        <label class="blk">Runs</label><div id="e-runs"></div>
+      </div>
+      <div>
+        <div class="card"><div id="e-chart" class="chart"></div></div>
+        <div class="card" style="margin-top:16px"><h3>Selected years</h3><div id="e-table"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="settings" class="tab">
+    <div class="card"><h3>What these runs carry</h3><ul class="settings" id="s-list"></ul></div>
+    <div class="card" style="margin-top:16px"><h3>Government sources</h3><ul class="settings" id="s-src"></ul></div>
+    <div class="card" style="margin-top:16px"><h3>Model switches per run</h3><div id="s-table" style="overflow-x:auto"></div></div>
+  </section>
+</main>
+<footer id="foot"></footer>
+
+<script>
+const CROPS = {
+  puls_pro: ["Pulses", "Pulses (total)"], rice_pro: ["Rice", "Rice (milled)"], tece: ["Temperate cereals", "Wheat (model: temperate cereals)"],
+  maiz: ["Maize", "Maize"], trce: ["Tropical cereals", "Nutri-cereals (model: tropical cereals)"], soybean: ["Soybean", "Soybean"],
+  groundnut: ["Groundnuts", "Groundnut (pods)"], rapeseed: ["Rapeseed", "Rapeseed-mustard"], sunflower: ["Sunflower", "Sunflower"],
+  sugr_cane: ["Sugar cane", "Sugarcane"], potato: ["Potatoes", "Potato"] };
+const PADDY_TO_MILLED = 203.62 / 135.76;
+const PALETTE = { veg2000: "#2a7f62", veg2400: "#1f5fa8", bau_b24: "#b04a2f", bau_b23: "#8a8f96" };
+const OVERVIEW = [
+  ["Resources|Land Cover|+|Cropland", "Cropland"],
+  ["Resources|Land Cover|Cropland|Croparea|++|Irrigated", "Irrigated crop area"],
+  ["Resources|Water|Withdrawal|Agriculture", "Farm water withdrawal"],
+  ["India AP|Water withdrawal|Pulses", "Water withdrawal for pulses"],
+  ["India AP|Crop area|Pulses|irrigated", "Pulses area, irrigated"],
+  ["India AP|Crop area|Pulses|rainfed", "Pulses area, rainfed"],
+  ["Resources|Land Cover|+|Forest", "Forest"],
+  ["Emissions|GHG|Land|Agriculture", "Agricultural emissions"],
+  ["Productivity|Yield-increasing technological change crops", "Yield investment index (tau growth)"],
+  ["India AP|Net exports|Rice", "Rice net exports"],
+  ["India AP|Emergency import|Soybean", "Emergency import, soybean"],
+  ["India AP|Settings|Diet scale-up share (fader form 3)", "Diet scale-up share"] ];
+const SETTINGS = [
+  "Plates: ICMR-NIN Dietary Guidelines 2024 vegetarian plates at 2,000 kcal (My Plate for the Day) and 2,400 kcal (Annexure V, moderate-work man 55 kg); MAgPIE 4.14.2.",
+  "AP replaces 150 kcal (2,000 plate) or 250 kcal (2,400 plate and BAU) of staples, cereals first, calorie for calorie. The AP blend draws on soybean, pulses and sugarcane.",
+  "Diet scale-up: 2025 5%, 2030 10%, 2035 25%, 2040 50%, 2045 75%, 2050 onward 100%.",
+  "Trade: India's trade in every commodity held at its 2020 level from 2025, imports and exports alike (by-product exports optional). AP runs and their twins share it, so AP brings no extra imports; any shortfall would show as an emergency import (zero in the runs checked).",
+  "Yields: computed by the model (endogenous technological change), not changed by us; rainfed and irrigated yields as the model has them.",
+  "Pulses irrigation water in India: 1,532 m3 per irrigated hectare at the field, from ICRIER-NABARD (2018) norms (chickpea 150 mm, pigeonpea 250 mm, other pulses 150 mm) weighted by DES irrigated area 2015-16. The model's own value was about 9,100. Water only.",
+  "Crop rotation: the model's default rotation limits (maximum and minimum area share per crop type, phased in 2025 to 2050); India's pulses limit 0.35 of cropland, all other regions 0.25.",
+  "India's feed demand is set equal to the livestock basket requirement and food demand equal to the plate.",
+  "BAU: the model's own projected diet (SSP2) fed through the same diet route as the plates, without (BAU) and with AP. The two runs marked 'old' were solved on 23 Nov 2026 before the water and scale-up fixes (AP-feedstock imports held at 2020 only, the model's own pulses water, a linear diet ramp from 2030), so they are a reference point, not a like-for-like comparison.",
+  "Model yields on the government basis (kg of product per harvested ha): t DM per physical ha x fresh-weight factor / multicropping (model, 1.34 from 2025) x 1000; rice also / 1.50 (paddy to milled, FAOSTAT 2022 paddy / ASG 2022-23 milled)."];
+
+let DATA, RUNS = [], STATE = { ov: "level", e: "level" };
+const $ = s => document.querySelector(s);
+const family = id => id.includes("veg2000") ? "veg2000" : id.includes("veg2400") ? "veg2400" : id.startsWith("b23_bau") ? "bau_b23" : "bau_b24";
+const runColor = r => PALETTE[family(r.id)];
+const dash = r => r.ap ? "solid" : "dash";
+const series = (v, id) => (DATA.values[v] || {})[id];
+const mcAt = y => DATA.multicropping[String(y)] ?? 1.34;
+
+function runChecks(el, name, sel) {
+  el.innerHTML = RUNS.map(r => `<label class="chk"><input type="checkbox" name="${name}" value="${r.id}" ${!sel || sel.includes(r.id) ? "checked" : ""}>
+     <span class="sw ${r.ap ? "" : "dash"}" style="border-color:${runColor(r)}"></span>${r.label}</label>`).join("");
+  el.querySelectorAll("input").forEach(i => i.addEventListener("change", drawAll));
+}
+const checked = name => [...document.querySelectorAll(`input[name=${name}]:checked`)].map(i => i.value);
+const layout = (title, ytitle, extra = {}) => Object.assign({
+  title: { text: title, font: { size: 15, family: "Inter" }, x: 0.01 }, margin: { l: 60, r: 16, t: 44, b: 40 },
+  font: { family: "Inter", size: 12, color: "#1c2430" }, yaxis: { title: { text: ytitle }, gridcolor: "#eef1f4", zerolinecolor: "#cfd6dd" },
+  xaxis: { gridcolor: "#eef1f4" }, legend: { orientation: "h", y: -0.15 }, hovermode: "x unified", paper_bgcolor: "#fff", plot_bgcolor: "#fff" }, extra);
+const CFG = { displaylogo: false, responsive: true, modeBarButtonsToRemove: ["lasso2d", "select2d"] };
+
+function modelTraces(v, ids, mode, yMax = 2100, transform = (x, y) => x) {
+  const out = [];
+  for (const r of RUNS.filter(r => ids.includes(r.id))) {
+    let s = series(v, r.id); if (!s) continue;
+    if (mode === "twin") { if (!r.ap) continue; const b = series(v, r.twin); if (!b) continue; s = s.map((x, i) => x == null || b[i] == null ? null : x - b[i]); }
+    const xs = [], ys = [];
+    DATA.years.forEach((y, i) => { if (y <= yMax && s[i] != null) { xs.push(y); ys.push(transform(s[i], y)); } });
+    out.push({ x: xs, y: ys, name: r.label + (mode === "twin" ? " minus twin" : ""), mode: "lines", line: { color: runColor(r), dash: dash(r), width: 2.4 } });
+  }
+  return out;
+}
+function sources(rows) {
+  const seen = {}; rows.forEach(g => { const k = g.source; (seen[k] = seen[k] || { url: g.url, loc: new Set() }).loc.add(g.locator); });
+  return "<b>Sources:</b> " + Object.entries(seen).map(([s, o]) => `<a href="${o.url}" target="_blank" rel="noopener">${s}</a>, ${[...o.loc].join("; ")}`).join(". ") + ".";
+}
+
+function drawOverview() {
+  const ids = checked("ov"), grid = $("#ov-grid");
+  if (!grid.children.length) grid.innerHTML = OVERVIEW.filter(([v]) => DATA.values[v]).map((_, i) => `<div class="card"><div id="ov${i}" class="chart"></div></div>`).join("");
+  OVERVIEW.filter(([v]) => DATA.values[v]).forEach(([v, t], i) => {
+    const tr = modelTraces(v, ids, STATE.ov, 2060);
+    Plotly.react("ov" + i, tr, layout(t, (STATE.ov === "twin" ? "change, " : "") + DATA.units[v], { showlegend: false, margin: { l: 56, r: 10, t: 40, b: 30 } }), CFG);
+  });
+}
+function drawYields() {
+  const k = $("#y-crop").value, [cn, lab] = CROPS[k], ids = checked("y"), waters = checked("yw"), tr = [];
+  const conv = (x, y) => x * DATA.wm[k] / mcAt(y) * 1000 / (k === "rice_pro" ? PADDY_TO_MILLED : 1);
+  for (const w of waters) {
+    const v = w === "All water" ? `India AP|Realised yield|All water|${cn}` : `India AP|Realised yield|${cn}|${w}`;
+    modelTraces(v, ids, "level", 2060, conv).forEach(t => { t.name += w === "All water" ? "" : ` (${w})`; if (w !== "All water") t.line.width = 1.4; tr.push(t); });
+  }
+  const g = DATA.gov.filter(d => d.crop === k && d.quantity !== "irrigated_share");
+  const marks = { "Actual yield (ASG 2024-25 / UPAg)": ["circle", "#1c2430"], "NITI Aayog projection, business as usual": ["diamond", "#d08a00"], "NITI Aayog projection, high growth": ["star", "#7a3fb0"] };
+  for (const [s, [sym, col]] of Object.entries(marks)) {
+    const d = g.filter(x => x.series === s); if (!d.length) continue;
+    tr.push({ x: d.map(x => x.year), y: d.map(x => x.value), name: s, mode: s.startsWith("Actual") ? "lines+markers" : "markers",
+              marker: { symbol: sym, size: s.startsWith("Actual") ? 5 : 11, color: col }, line: { color: col, width: 1 },
+              text: d.map(x => x.crop_year), hovertemplate: "%{text}: %{y:,.0f} kg/ha<extra>" + s + "</extra>" });
+  }
+  Plotly.react("y-chart", tr, layout(`${lab}: model against government`, "kg of product per harvested ha"), CFG);
+  $("#y-src").innerHTML = (g.length ? sources(g) : "No government series for this crop.") + "<br>" + SETTINGS[SETTINGS.length - 1];
+}
+function drawIrr() {
+  const k = $("#i-crop").value, [cn, lab] = CROPS[k], ids = checked("i");
+  const tr = modelTraces(`India AP|Irrigated share of crop area|${cn}`, ids, "level", 2060, x => x * 100);
+  const g = DATA.gov.filter(d => d.crop === k && d.quantity === "irrigated_share");
+  if (g.length) tr.push({ x: g.map(x => x.year), y: g.map(x => x.value), name: "Actual irrigated share (government)", mode: "lines+markers",
+                          marker: { size: 5, color: "#1c2430" }, line: { color: "#1c2430", width: 1 }, text: g.map(x => x.crop_year),
+                          hovertemplate: "%{text}: %{y:.1f}%<extra>government</extra>" });
+  Plotly.react("i-chart", tr, layout(`${lab}: irrigated share of crop area`, "%", { yaxis: { title: { text: "%" }, range: [0, 105], gridcolor: "#eef1f4" } }), CFG);
+  $("#i-src").innerHTML = g.length ? sources(g) : "No government series for this crop.";
+}
+function fillVars() {
+  const q = $("#e-q").value.toLowerCase(), cur = $("#e-var").value;
+  const vs = Object.keys(DATA.units).filter(v => v.toLowerCase().includes(q));
+  $("#e-n").textContent = vs.length + " of " + Object.keys(DATA.units).length;
+  $("#e-var").innerHTML = vs.slice(0, 600).map(v => `<option ${v === cur ? "selected" : ""}>${v}</option>`).join("");
+  if (!$("#e-var").value && vs.length) $("#e-var").selectedIndex = 0;
+}
+function drawExplore() {
+  const v = $("#e-var").value; if (!v) return;
+  const ids = checked("e"), tr = modelTraces(v, ids, STATE.e, 2100);
+  Plotly.react("e-chart", tr, layout(v, (STATE.e === "twin" ? "change, " : "") + DATA.units[v]), CFG);
+  const yrs = [2020, 2030, 2050, 2100], idx = yrs.map(y => DATA.years.indexOf(y));
+  $("#e-table").innerHTML = `<table><tr><th>Run</th>${yrs.map(y => `<th class="num">${y}</th>`).join("")}</tr>` +
+    tr.map(t => `<tr><td>${t.name}</td>${yrs.map(y => { const i = t.x.indexOf(y); return `<td class="num">${i < 0 ? "" : (+t.y[i]).toLocaleString(undefined, { maximumSignificantDigits: 4 })}</td>`; }).join("")}</tr>`).join("") + "</table>";
+}
+function drawSettings() {
+  $("#s-list").innerHTML = SETTINGS.map(s => `<li>${s}</li>`).join("");
+  const seen = {}; DATA.gov.forEach(g => seen[g.source] = g.url);
+  $("#s-src").innerHTML = Object.entries(seen).map(([s, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${s}</a></li>`).join("");
+  const rs = DATA.run_settings || []; const keys = [...new Set(rs.map(r => r.setting))].filter(k => !k.startsWith("batch: label"));
+  const ids = [...new Set(rs.map(r => r.run))];
+  $("#s-table").innerHTML = `<table><tr><th>Setting</th>${ids.map(i => `<th>${i}</th>`).join("")}</tr>` +
+    keys.map(k => `<tr><td>${k}</td>${ids.map(i => `<td>${(rs.find(r => r.run === i && r.setting === k) || {}).value ?? ""}</td>`).join("")}</tr>`).join("") + "</table>";
+}
+function drawAll() {
+  const t = document.querySelector(".tab.on").id;
+  if (t === "overview") drawOverview(); if (t === "yields") drawYields(); if (t === "irr") drawIrr(); if (t === "explore") drawExplore(); if (t === "settings") drawSettings();
+}
+function seg(id, key) {
+  document.querySelectorAll(`#${id} button`).forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(`#${id} button`).forEach(x => x.classList.remove("on")); b.classList.add("on"); STATE[key] = b.dataset.v; drawAll(); }));
+}
+
+fetch("data.json").then(r => r.json()).then(d => {
+  DATA = d;
+  const order = ["b24_veg2000", "b24_veg2000_ap", "b24_veg2400", "b24_veg2400_ap", "b24_bau_null", "b24_bau_ap", "b23_bau_null", "b23_bau_ap"];
+  RUNS = d.runs.slice().sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  const cropOpts = Object.entries(CROPS).map(([k, [, l]]) => `<option value="${k}">${l}</option>`).join("");
+  $("#y-crop").innerHTML = cropOpts; $("#i-crop").innerHTML = cropOpts;
+  $("#y-water").innerHTML = ["All water", "irrigated", "rainfed"].map((w, i) => `<label class="chk"><input type="checkbox" name="yw" value="${w}" ${i ? "" : "checked"}>${w === "All water" ? "All land" : w[0].toUpperCase() + w.slice(1)}</label>`).join("");
+  document.querySelectorAll("input[name=yw]").forEach(i => i.addEventListener("change", drawAll));
+  const noOld = RUNS.filter(r => !r.id.startsWith("b23")).map(r => r.id);
+  runChecks($("#ov-runs"), "ov", noOld); runChecks($("#y-runs"), "y", noOld); runChecks($("#i-runs"), "i", noOld); runChecks($("#e-runs"), "e");
+  ["#y-crop", "#i-crop", "#e-var"].forEach(s => $(s).addEventListener("change", drawAll));
+  $("#e-q").addEventListener("input", () => { fillVars(); drawAll(); });
+  seg("ov-mode", "ov"); seg("e-mode", "e"); fillVars();
+  document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("#nav button").forEach(x => x.classList.remove("on")); b.classList.add("on");
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.id === b.dataset.t)); drawAll(); }));
+  $("#foot").textContent = `Data built ${d.built}. Model: MAgPIE 4.14.2 (PIK). Results are model output for discussion, not forecasts.`;
+  drawAll();
+});
+</script>
+</body>
+</html>
