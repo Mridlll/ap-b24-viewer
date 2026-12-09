@@ -168,10 +168,10 @@ const OVERVIEW = [
   ["India AP|Crop area|Pulses|irrigated", "Pulses area, irrigated"],
   ["India AP|Crop area|Pulses|rainfed", "Pulses area, rainfed"],
   ["Resources|Land Cover|+|Forest", "Forest"],
-  ["Emissions|GHG|Land|Agriculture", "Agricultural emissions"],
+  ["Emissions|GWP100AR6|Land", "Land-use emissions, all gases (GWP100, AR6)"],
   ["Productivity|Landuse Intensity Indicator Tau", "Tau, land-use intensity index (yield growth)"],
   ["India AP|Net exports|Rice", "Rice net exports"],
-  ["India AP|Emergency import|Soybean", "Emergency import, soybean"],
+  ["India AP|Emergency import|Soybean", "Emergency import, soybean (zero means trade rule held)"],
 ];
 const TRADE_NAMES = { Rice: "Rice", "Temperate cereals": "Wheat (temperate cereals)", Maize: "Maize", "Tropical cereals": "Millets and sorghum (tropical cereals)",
   Pulses: "Pulses", Soybean: "Soybean", Groundnuts: "Groundnut", Rapeseed: "Rapeseed-mustard", Sunflower: "Sunflower", "Cotton seed": "Cotton seed",
@@ -325,7 +325,7 @@ function fillVars() {
   const q = $("#e-q").value.toLowerCase(), cur = $("#e-var").value;
   const vs = Object.keys(DATA.units).filter(v => v.toLowerCase().includes(q));
   $("#e-n").textContent = vs.length + " of " + Object.keys(DATA.units).length;
-  $("#e-var").innerHTML = vs.slice(0, 600).map(v => `<option ${v === cur ? "selected" : ""}>${v}</option>`).join("");
+  $("#e-var").innerHTML = vs.map(v => `<option ${v === cur ? "selected" : ""}>${v}</option>`).join("");
   if (!$("#e-var").value && vs.length) $("#e-var").selectedIndex = 0;
 }
 function drawExplore() {
