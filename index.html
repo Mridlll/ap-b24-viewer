@@ -84,6 +84,11 @@
         </div>
       </div>
     </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3>India's net exports by commodity (Mt dry matter; plus is exports, minus is imports)</h3>
+      <p style="margin:0 0 10px; font-size:13.5px">In the b24 runs India's trade in every commodity is held at its 2020 level from 2025, so every b24 run, with or without AP, shows the same numbers: AP brings no extra imports and no lost exports. By-product exports (brans, oilcakes, fibres and the like) are optional, so they can fall below 2020. Ticked runs only.</p>
+      <div id="trade-table" style="overflow-x:auto"></div>
+    </div>
     <div class="small-multiples" id="ov-grid"></div>
   </section>
 
@@ -168,7 +173,22 @@ const OVERVIEW = [
   ["India AP|Net exports|Rice", "Rice net exports"],
   ["India AP|Emergency import|Soybean", "Emergency import, soybean"],
 ];
-const ADOPT_VAR = "India AP|Settings|Diet scale-up share (fader form 3)";
+const TRADE_NAMES = { Rice: "Rice", "Temperate cereals": "Wheat (temperate cereals)", Maize: "Maize", "Tropical cereals": "Millets and sorghum (tropical cereals)",
+  Pulses: "Pulses", Soybean: "Soybean", Groundnuts: "Groundnut", Rapeseed: "Rapeseed-mustard", Sunflower: "Sunflower", "Cotton seed": "Cotton seed",
+  "Sugar cane": "Sugarcane", sugar: "Sugar", molasses: "Molasses", oils: "Vegetable oils", oilcakes: "Oilcakes", brans: "Brans",
+  "Fruits Vegetables Nuts": "Fruits, vegetables and nuts", Potatoes: "Potatoes", "Tropical roots": "Tropical roots", fibres: "Fibres",
+  livst_milk: "Milk", livst_egg: "Eggs", livst_chick: "Chicken", livst_rum: "Ruminant meat", livst_pig: "Pig meat", fish: "Fish",
+  alcohol: "Alcohol", ethanol: "Ethanol", distillers_grain: "Distillers' grain", wood: "Wood", woodfuel: "Woodfuel" };
+function drawTrade() {
+  const ids = checked("ov"), runs = RUNS.filter(r => ids.includes(r.id)), yrs = [2020, 2030, 2050], idx = yrs.map(y => DATA.years.indexOf(y));
+  const fmt = x => x == null ? "" : (Math.abs(x) < 0.005 ? "0" : x.toFixed(2));
+  const rows = Object.entries(TRADE_NAMES).filter(([k]) => DATA.values["India AP|Net exports|" + k]);
+  $("#trade-table").innerHTML = `<table><tr><th>Commodity</th>${runs.map(r => `<th colspan="3" style="text-align:center">${r.label}</th>`).join("")}</tr>
+    <tr><th></th>${runs.map(() => yrs.map(y => `<th class="num">${y}</th>`).join("")).join("")}</tr>` +
+    rows.map(([k, lab]) => { const v = DATA.values["India AP|Net exports|" + k];
+      return `<tr><td>${lab}</td>${runs.map(r => idx.map(i => `<td class="num">${fmt((v[r.id] || [])[i])}</td>`).join("")).join("")}</tr>`; }).join("") + "</table>";
+}
+const ADOPT_VAR ="India AP|Settings|Diet scale-up share (fader form 3)";
 function drawAdoption() {
   const s = RUNS.filter(r => r.id.startsWith("b24")).map(r => series(ADOPT_VAR, r.id)).find(x => x);
   if (!s) return;
@@ -327,7 +347,7 @@ function drawSettings() {
 }
 function drawAll() {
   const t = document.querySelector(".tab.on").id;
-  if (t === "overview") { drawAdoption(); drawOverview(); } if (t === "yields") drawYields(); if (t === "irr") drawIrr(); if (t === "explore") drawExplore(); if (t === "settings") drawSettings();
+  if (t === "overview") { drawAdoption(); drawTrade(); drawOverview(); } if (t === "yields") drawYields(); if (t === "irr") drawIrr(); if (t === "explore") drawExplore(); if (t === "settings") drawSettings();
 }
 function seg(id, key) {
   document.querySelectorAll(`#${id} button`).forEach(b => b.addEventListener("click", () => {
