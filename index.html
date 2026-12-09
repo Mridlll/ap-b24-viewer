@@ -85,8 +85,8 @@
       </div>
     </div>
     <div class="card" style="margin-bottom:16px">
-      <h3>India's net exports by commodity (Mt dry matter; plus is exports, minus is imports)</h3>
-      <p style="margin:0 0 10px; font-size:13.5px">In the b24 runs India's trade in every commodity is held at its 2020 level from 2025, so every b24 run, with or without AP, shows the same numbers: AP brings no extra imports and no lost exports. By-product exports (brans, oilcakes, fibres and the like) are optional, so they can fall below 2020. Ticked runs only.</p>
+      <h3>India's imports by commodity (Mt dry matter a year)</h3>
+      <p style="margin:0 0 10px; font-size:13.5px">Imports are the commodities India buys from abroad: its net imports under the trade rule (held at the 2020 level from 2025 in the b24 runs) plus any emergency import, which the model uses only if it cannot feed India otherwise. The last columns show the emergency import alone: zero means AP was met without importing more. Only commodities India imports in some run are listed. Net exports for every commodity are in All variables (search "Net exports").</p>
       <div id="trade-table" style="overflow-x:auto"></div>
     </div>
     <div class="small-multiples" id="ov-grid"></div>
@@ -129,7 +129,7 @@
   <section id="explore" class="tab">
     <div class="grid">
       <div class="card">
-        <label class="blk">Search variables</label><input type="text" id="e-q" value="India AP|Water" placeholder="e.g. Cropland, Pulses, Emissions">
+        <label class="blk">Search variables</label><input type="text" id="e-q" value="" placeholder="e.g. Cropland, Pulses, Emissions">
         <label class="blk">Variable (<span id="e-n"></span>)</label><select id="e-var" size="12"></select>
         <label class="blk">Show</label><div class="seg" id="e-mode"><button data-v="level" class="on">Levels</button><button data-v="twin">Change with AP</button><button data-v="pp">Change per person</button></div>
         <label class="blk">Runs</label><div id="e-runs"></div>
@@ -182,13 +182,14 @@ const TRADE_NAMES = { Rice: "Rice", "Temperate cereals": "Wheat (temperate cerea
 function drawTrade() {
   const ids = checked("ov"), runs = RUNS.filter(r => ids.includes(r.id)), yrs = [2020, 2030, 2050], idx = yrs.map(y => DATA.years.indexOf(y));
   const fmt = x => x == null ? "" : (Math.abs(x) < 0.005 ? "0" : x.toFixed(2));
-  const rows = Object.entries(TRADE_NAMES).filter(([k]) => DATA.values["India AP|Net exports|" + k]);
-  $("#trade-table").innerHTML = `<table><tr><th>Commodity</th>${runs.map(r => `<th colspan="3" style="text-align:center">${r.label}</th>`).join("")}</tr>
-    <tr><th></th>${runs.map(() => yrs.map(y => `<th class="num">${y}</th>`).join("")).join("")}</tr>` +
-    rows.map(([k, lab]) => { const v = DATA.values["India AP|Net exports|" + k];
-      return `<tr><td>${lab}</td>${runs.map(r => idx.map(i => `<td class="num">${fmt((v[r.id] || [])[i])}</td>`).join("")).join("")}</tr>`; }).join("") + "</table>";
-}
-const ADOPT_VAR ="India AP|Settings|Diet scale-up share (fader form 3)";
+  const imp = (k, id, i) => { const n = ((DATA.values["India AP|Net exports|" + k] || {})[id] || [])[i], e = ((DATA.values["India AP|Emergency import|" + k] || {})[id] || [])[i];
+    if (n == null && e == null) return null; return Math.max(0, -(n || 0)) + (e || 0); };
+  const emg = (k, id, i) => ((DATA.values["India AP|Emergency import|" + k] || {})[id] || [])[i];
+  const rows = Object.entries(TRADE_NAMES).filter(([k]) => runs.some(r => idx.some(i => (imp(k, r.id, i) || 0) > 0.005)));
+  $("#trade-table").innerHTML = `<table><tr><th>Commodity</th>${runs.map(r => `<th colspan="3" style="text-align:center">${r.label}</th>`).join("")}<th colspan="${runs.length}" style="text-align:center">Emergency import, 2050</th></tr>
+    <tr><th></th>${runs.map(() => yrs.map(y => `<th class="num">${y}</th>`).join("")).join("")}${runs.map(r => `<th class="num" title="${r.label}">${r.label.replace(" (old: no water or scale-up fix)", " (old)")}</th>`).join("")}</tr>` +
+    rows.map(([k, lab]) => `<tr><td>${lab}</td>${runs.map(r => idx.map(i => `<td class="num">${fmt(imp(k, r.id, i))}</td>`).join("")).join("")}${runs.map(r => `<td class="num">${fmt(emg(k, r.id, idx[2]))}</td>`).join("")}</tr>`).join("") + "</table>";
+}const ADOPT_VAR ="India AP|Settings|Diet scale-up share (fader form 3)";
 function drawAdoption() {
   const s = RUNS.filter(r => r.id.startsWith("b24")).map(r => series(ADOPT_VAR, r.id)).find(x => x);
   if (!s) return;
@@ -356,6 +357,19 @@ function seg(id, key) {
 
 fetch("data.json").then(r => r.json()).then(d => {
   DATA = d;
+  // Imports per commodity, chartable in All variables: net imports (minus net exports, where negative) plus any emergency import
+  const tot = {};
+  for (const v of Object.keys(d.values).filter(v => v.startsWith("India AP|Net exports|"))) {
+    const k = v.slice("India AP|Net exports|".length), em = d.values["India AP|Emergency import|" + k] || {}, out = {};
+    for (const [id, s] of Object.entries(d.values[v])) {
+      out[id] = s.map((x, i) => x == null ? null : Math.max(0, -x) + ((em[id] || [])[i] || 0));
+      tot[id] = tot[id] || d.years.map(() => 0); out[id].forEach((x, i) => tot[id][i] += x || 0);
+    }
+    const name = "India AP|Imports|" + (TRADE_NAMES[k] || k);
+    d.values[name] = out; d.units[name] = d.units[v] || "Mt DM";
+  }
+  d.values["India AP|Imports|All commodities"] = tot; d.units["India AP|Imports|All commodities"] = "Mt DM";
+  d.units = Object.fromEntries(Object.entries(d.units).sort(([a], [b]) => a.localeCompare(b)));
   const order = ["b24_veg2000", "b24_veg2000_ap", "b24_veg2400", "b24_veg2400_ap", "b24_bau_null", "b24_bau_ap", "b23_bau_null", "b23_bau_ap"];
   RUNS = d.runs.slice().sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   const cropOpts = Object.entries(CROPS).map(([k, [, l]]) => `<option value="${k}">${l}</option>`).join("");
