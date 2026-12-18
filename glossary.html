@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Guide to the results viewer</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+</style>
+  <style type="text/css">body{font-family:Segoe UI,Arial,sans-serif;max-width:1100px;margin:2em auto;padding:0 1.2em;color:#222;line-height:1.5}
+h1{font-size:1.6em}h2{font-size:1.25em;margin-top:2em;border-bottom:1px solid #ddd;padding-bottom:.2em}
+table{border-collapse:collapse;width:100%;font-size:.9em;margin:.8em 0}
+th,td{border:1px solid #ddd;padding:.35em .55em;vertical-align:top;text-align:left}
+th{background:#f3f5f7}code{font-size:.92em;background:#f3f5f7;padding:0 .2em;border-radius:3px}
+.top{background:#eef6f0;border:1px solid #cfe3d4;padding:.6em .9em;border-radius:4px}
+</style>
+</head>
+<body>
+<p class="top"><a href="shiny/">Open the results viewer</a> · Working results for discussion, not for citation.</p>
+<h1 id="ap-land-use-runs-india-guide-to-the-results-viewer">AP land-use
+runs, India: guide to the results viewer</h1>
+<h2 id="using-the-viewer">Using the viewer</h2>
+<p>The viewer runs R inside your browser, so nothing needs installing,
+but it is slow to start. Use a laptop or desktop with Chrome or
+Edge.</p>
+<ol type="1">
+<li>Open the viewer and wait one to two minutes for the Select Data page
+to appear.</li>
+<li>Press <strong>Load selection</strong> to load all 17 runs (to load
+fewer, first narrow the list with the filter above it). The green box
+then says “Currently loaded: 17 run(s)”.</li>
+<li>Open the <strong>LinePlot1</strong> tab. Click the
+<strong>variable</strong> box, delete what is there and type part of a
+variable name from the tables below; pick it from the list.</li>
+<li>Type IND in <strong>region</strong> and pick runs in
+<strong>scenario</strong> to narrow the chart. Tick <strong>Legend on
+right side</strong> if the chart looks squashed.</li>
+<li><strong>Add LinePlot</strong> opens another chart;
+<strong>PNG</strong> and <strong>RDS</strong> download the chart or its
+data.</li>
+</ol>
+<p>How to search: type part of a name below into the variable box.
+<code>India AP</code> shows everything we added. The last column is
+India in 2050 in the BAU plus AP run (250 kcal of AP a day in place of
+staples), so you can check you have the right variable.</p>
+<p>Two renames apply to every MAgPIE variable: MAgPIE’s “Microbial
+protein” is shown as <strong>Alternative protein (AP)</strong>, and its
+“Breeding” processing route is shown as <strong>AP production (scp
+route)</strong>.</p>
+<h2 id="the-three-bau-runs">The three BAU runs</h2>
+<p>All three runs are the same business-as-usual future: MAgPIE’s
+middle-of-the-road path (SSP2) for population, income and diets, with
+yields that rise as the model invests in them. They differ only in how
+India trades and whether AP is in the diet.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>Free BAU</th>
+<th>Bounded BAU</th>
+<th>Bounded BAU plus AP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shown in shiny as</td>
+<td><code>b25_bau_free</code></td>
+<td><code>b25_bau_null</code></td>
+<td><code>b25_bau_ap</code></td>
+</tr>
+<tr>
+<td>Role</td>
+<td>Reference: sets India’s trade path</td>
+<td>Twin for BAU plus AP</td>
+<td>The AP scenario</td>
+</tr>
+<tr>
+<td>Diet</td>
+<td>MAgPIE’s own SSP2 diet</td>
+<td>Same diet as Free BAU, fed in as a fixed path</td>
+<td>Same, with AP replacing 250 kcal of staples by 2050</td>
+</tr>
+<tr>
+<td>India’s trade</td>
+<td>MAgPIE’s default trade, no limits added</td>
+<td>Net trade held to Free BAU’s, each commodity and year</td>
+<td>Same as Bounded BAU</td>
+</tr>
+<tr>
+<td>Emergency imports</td>
+<td>Not used</td>
+<td>Allowed at a very high cost, so any breach shows</td>
+<td>Same</td>
+</tr>
+<tr>
+<td>Pulses irrigation cap</td>
+<td>On</td>
+<td>On</td>
+<td>On</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Free BAU.</strong> MAgPIE run with its own settings: India
+trades as the model’s default trade rules allow, and diets follow
+MAgPIE’s SSP2 path. It answers “what does India produce, trade and emit
+if nothing is changed?” Its year-by-year net trade becomes the limit for
+every other run.</p>
+<p><strong>Bounded BAU.</strong> The same diet as Free BAU, but India’s
+net trade in every commodity and every year is held to the Free BAU
+path. Where Free BAU imports, this run may import up to that amount and
+no more; where Free BAU exports, it must export at least that amount.
+Exports of by-products (oilcakes, brans, molasses, oils, sugar, ethanol)
+are optional. It should come out almost identical to Free BAU, which
+checks that the bounding does not distort the baseline. In 2050 its
+cropland is within 0.05 Mha of Free BAU’s.</p>
+<p><strong>Bounded BAU plus AP.</strong> Bounded BAU with AP added to
+the diet: AP rises from 2030 to 250 kcal a person a day in 2050 and
+replaces the same calories from staples, so total intake is unchanged.
+Trade is held to the same Free BAU path, so the pulses, soybean and
+sugarcane that AP needs must be grown in India rather than imported.
+AP’s effect on any variable is this run minus Bounded BAU.</p>
+<p>Why two bounded runs, not just Free BAU as the twin: comparing BAU
+plus AP against Free BAU would mix the effect of AP with the effect of
+switching India from free to fixed trade. Comparing it against Bounded
+BAU leaves AP as the only difference.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Setting (in shiny, run settings)</th>
+<th>Free BAU</th>
+<th>Bounded BAU</th>
+<th>Bounded BAU plus AP</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>trade</code></td>
+<td><code>selfsuff_reduced</code></td>
+<td><code>exo</code></td>
+<td><code>exo</code></td>
+<td>MAgPIE default trade rules, or net trade fixed from outside</td>
+</tr>
+<tr>
+<td><code>s21_cost_import_ind</code></td>
+<td></td>
+<td>20,000</td>
+<td>20,000</td>
+<td>Cost of an emergency import, USD per t; set high so it is a last
+resort</td>
+</tr>
+<tr>
+<td><code>s15_exo_diet</code></td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+<td>0 = MAgPIE computes the diet; 2 = diet fed in from outside</td>
+</tr>
+<tr>
+<td><code>s15_exo_scp</code></td>
+<td>(not used)</td>
+<td>0</td>
+<td>1</td>
+<td>1 = AP in the diet</td>
+</tr>
+<tr>
+<td><code>s15_exo_foodscen_start</code> / <code>_target</code></td>
+<td></td>
+<td>2030 / 2050</td>
+<td>2030 / 2050</td>
+<td>AP phases in from 2030 and is full in 2050</td>
+</tr>
+<tr>
+<td><code>tc</code></td>
+<td><code>endo_jan22</code></td>
+<td><code>endo_jan22</code></td>
+<td><code>endo_jan22</code></td>
+<td>Yields rise as the model invests in research</td>
+</tr>
+<tr>
+<td><code>s30_puls_irr_cap_ind</code></td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>Pulses irrigation cap on</td>
+</tr>
+<tr>
+<td><code>s30_puls_irr_share_start</code> / <code>_end</code></td>
+<td>0.3487 / 0.40</td>
+<td>same</td>
+<td>same</td>
+<td>Irrigated share of pulses area at most 34.87% in 2025, rising to 40%
+in 2050</td>
+</tr>
+<tr>
+<td><code>s15_elastic_demand</code></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>Food demand does not respond to prices</td>
+</tr>
+</tbody>
+</table>
+<h2 id="all-17-runs">All 17 runs</h2>
+<p>Every run except Free BAU uses the same bounded trade and the same
+pulses irrigation cap. The plate runs replace the BAU diet with an
+ICMR-NIN My Plate (Dietary Guidelines for Indians 2024) at the calorie
+level shown. In every AP run, AP replaces staple calories from 2030,
+reaching the amount shown in 2050; total calories do not change. Each AP
+run’s twin is the same run without AP, and AP’s effect is the AP run
+minus its twin.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Diet</th>
+<th>Calories a day in 2050</th>
+<th>Without AP (twin)</th>
+<th>With AP</th>
+<th>AP in 2050, kcal a day</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Business as usual, free trade (reference)</td>
+<td>MAgPIE’s SSP2 diet (2,308)</td>
+<td><code>b25_bau_free</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Business as usual, bounded trade</td>
+<td>MAgPIE’s SSP2 diet (2,308)</td>
+<td><code>b25_bau_null</code></td>
+<td><code>b25_bau_ap</code></td>
+<td>250</td>
+</tr>
+<tr>
+<td>ICMR-NIN vegetarian plate, reference activity</td>
+<td>2,000</td>
+<td><code>b25_veg2000</code></td>
+<td><code>b25_veg2000_ap</code></td>
+<td>150</td>
+</tr>
+<tr>
+<td>ICMR-NIN vegetarian plate, moderate activity</td>
+<td>2,400</td>
+<td><code>b25_veg2400</code></td>
+<td><code>b25_veg2400_ap</code></td>
+<td>250</td>
+</tr>
+<tr>
+<td>ICMR-NIN vegetarian plate, high activity</td>
+<td>2,700</td>
+<td><code>b25_veg2700</code></td>
+<td><code>b25_veg2700_ap</code></td>
+<td>350</td>
+</tr>
+<tr>
+<td>ICMR-NIN non-vegetarian plate, reference activity</td>
+<td>2,000</td>
+<td><code>b25_nv2000</code></td>
+<td><code>b25_nv2000_ap</code></td>
+<td>150</td>
+</tr>
+<tr>
+<td>ICMR-NIN non-vegetarian plate, moderate activity</td>
+<td>2,400</td>
+<td><code>b25_nv2400</code></td>
+<td><code>b25_nv2400_ap</code></td>
+<td>250</td>
+</tr>
+<tr>
+<td>ICMR-NIN non-vegetarian plate, high activity</td>
+<td>2,700</td>
+<td><code>b25_nv2700</code></td>
+<td><code>b25_nv2700_ap</code></td>
+<td>350</td>
+</tr>
+<tr>
+<td>EAT-Lancet planetary health diet (2019)</td>
+<td>About 2,275: India’s population need at a healthy body weight, below
+the Commission’s 2,500 kcal adult reference</td>
+<td><code>b25_eat</code></td>
+<td><code>b25_eat_ap</code></td>
+<td>250</td>
+</tr>
+</tbody>
+</table>
+<p>The 2,000 kcal plates are shown for comparison; they fall short of
+what an active adult needs.</p>
+<p>The example values in the tables below are for India in 2050 in
+Bounded BAU plus AP (<code>b25_bau_ap</code>).</p>
+<h2 id="ap-in-diets">AP in diets</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Search in shiny</th>
+<th>What it is</th>
+<th>Unit</th>
+<th>BAU + AP, 2050</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Nutrition\|Calorie Intake\|Secondary products\|+\|Alternative protein (AP)</code></td>
+<td>AP eaten, calories</td>
+<td>kcal/capita/day</td>
+<td>250</td>
+</tr>
+<tr>
+<td><code>Nutrition\|Protein Supply\|Secondary products\|+\|Alternative protein (AP)</code></td>
+<td>AP protein supplied (before household waste)</td>
+<td>protein/capita/day</td>
+<td>48.9</td>
+</tr>
+<tr>
+<td><code>Nutrition\|Calorie Intake</code></td>
+<td>Total calories eaten (unchanged by AP)</td>
+<td>kcal/capita/day</td>
+<td>2,308</td>
+</tr>
+<tr>
+<td><code>Demand\|Food\|Secondary products\|+\|Alternative protein (AP)</code></td>
+<td>AP food demand</td>
+<td>Mt DM/yr</td>
+<td>52.5</td>
+</tr>
+<tr>
+<td><code>Production\|Secondary products\|+\|Alternative protein (AP)</code></td>
+<td>AP produced</td>
+<td>Mt DM/yr</td>
+<td>53.0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ap-feedstock">AP feedstock</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Search in shiny</th>
+<th>What it is</th>
+<th>Unit</th>
+<th>BAU + AP, 2050</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Demand\|Processing\|++\|AP production (scp route)</code></td>
+<td>All crop going into AP</td>
+<td>Mt DM/yr</td>
+<td>139</td>
+</tr>
+<tr>
+<td><code>Demand\|Processing\|AP production (scp route)\|Crops\|Other crops\|+\|Pulses</code></td>
+<td>Pulses going into AP</td>
+<td>Mt DM/yr</td>
+<td>39.8</td>
+</tr>
+<tr>
+<td><code>Demand\|Processing\|AP production (scp route)\|Crops\|Oil crops\|+\|Soybean</code></td>
+<td>Soybean going into AP</td>
+<td>Mt DM/yr</td>
+<td>40.7</td>
+</tr>
+<tr>
+<td><code>Demand\|Processing\|AP production (scp route)\|Crops\|Sugar crops\|+\|Sugar cane</code></td>
+<td>Sugarcane going into AP</td>
+<td>Mt DM/yr</td>
+<td>58.0</td>
+</tr>
+<tr>
+<td><code>Processing\|Raw material\|Processed into Alternative protein (AP)\|+\|Pulses</code></td>
+<td>AP coming OUT of pulses (not pulses going in, despite the name)</td>
+<td>Mt DM/yr</td>
+<td>9.3</td>
+</tr>
+</tbody>
+</table>
+<h2 id="demand-by-use-any-crop-replace-pulses-with-rice-soybean-sugar-cane-dairy">Demand
+by use (any crop: replace Pulses with Rice, Soybean, Sugar cane, Dairy,
+…)</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Search in shiny</th>
+<th>What it is</th>
+<th>Unit</th>
+<th>BAU + AP, 2050</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>India AP\|Demand by use\|Pulses\|Total</code></td>
+<td>Pulses domestic use, all uses</td>
+<td>Mt DM/yr</td>
+<td>78.7</td>
+</tr>
+<tr>
+<td><code>India AP\|Demand by use\|Pulses\|Food</code></td>
+<td>Eaten by people</td>
+<td>Mt DM/yr</td>
+<td>20.3</td>
+</tr>
+<tr>
+<td><code>India AP\|Demand by use\|Pulses\|Feed</code></td>
+<td>Fed to animals</td>
+<td>Mt DM/yr</td>
+<td>12.8</td>
+</tr>
+<tr>
+<td><code>India AP\|Demand by use\|Pulses\|AP feedstock</code></td>
+<td>Processed into AP</td>
+<td>Mt DM/yr</td>
+<td>39.8</td>
+</tr>
+<tr>
+<td><code>India AP\|Demand by use\|Pulses\|Other processing</code></td>
+<td>Processed into anything else (oil, cake, sugar, alcohol)</td>
+<td>Mt DM/yr</td>
+<td>0.0</td>
+</tr>
+<tr>
+<td><code>India AP\|Demand by use\|Pulses\|Seed</code></td>
+<td>Kept for sowing</td>
+<td>Mt DM/yr</td>
+<td>3.1</td>
+</tr>
+<tr>
+<td><code>India AP\|Demand by use\|Pulses\|Supply chain loss</code></td>
+<td>Lost between farm and market</td>
+<td>Mt DM/yr</td>
+<td>2.7</td>
+</tr>
+<tr>
+<td><code>India AP\|Demand by use\|Pulses\|Bioenergy</code></td>
+<td>Used for energy</td>
+<td>Mt DM/yr</td>
+<td>0.0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="emissions-agriculture">Emissions: agriculture</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Search in shiny</th>
+<th>What it is</th>
+<th>Unit</th>
+<th>BAU + AP, 2050</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture</code></td>
+<td>All farming CH4 and N2O = Livestock + Cropland</td>
+<td>Mt CO2e/yr</td>
+<td>1,315</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|CH4</code></td>
+<td>Methane part</td>
+<td>Mt CO2e/yr</td>
+<td>888</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|N2O</code></td>
+<td>Nitrous oxide part</td>
+<td>Mt CO2e/yr</td>
+<td>427</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Livestock</code></td>
+<td>Enteric + manure + pasture soils</td>
+<td>Mt CO2e/yr</td>
+<td>999</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Livestock\|Enteric fermentation CH4</code></td>
+<td>Methane from ruminant digestion</td>
+<td>Mt CO2e/yr</td>
+<td>729</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Livestock\|Manure management CH4</code></td>
+<td>Methane from stored manure</td>
+<td>Mt CO2e/yr</td>
+<td>110</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Livestock\|Manure management N2O</code></td>
+<td>N2O from stored manure</td>
+<td>Mt CO2e/yr</td>
+<td>131</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Livestock\|Pasture soils N2O</code></td>
+<td>N2O from dung and fertiliser on pasture</td>
+<td>Mt CO2e/yr</td>
+<td>29.5</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Cropland</code></td>
+<td>Rice methane + cropland soil N2O</td>
+<td>Mt CO2e/yr</td>
+<td>316</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Cropland\|Rice paddies CH4</code></td>
+<td>Methane from flooded rice</td>
+<td>Mt CO2e/yr</td>
+<td>50.4</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Cropland\|Soils N2O</code></td>
+<td>N2O from cropland soils (four parts below)</td>
+<td>Mt CO2e/yr</td>
+<td>266</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Cropland\|Soils N2O\|Synthetic fertiliser</code></td>
+<td>From nitrogen fertiliser</td>
+<td>Mt CO2e/yr</td>
+<td>149</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Cropland\|Soils N2O\|Manure applied</code></td>
+<td>From manure spread on fields</td>
+<td>Mt CO2e/yr</td>
+<td>60.3</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Cropland\|Soils N2O\|Crop residues</code></td>
+<td>From residues left on fields</td>
+<td>Mt CO2e/yr</td>
+<td>54.3</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Cropland\|Soils N2O\|Soil organic matter loss</code></td>
+<td>From soil organic matter breaking down</td>
+<td>Mt CO2e/yr</td>
+<td>1.9</td>
+</tr>
+</tbody>
+</table>
+<h2 id="emissions-cropland-by-crop-replace-the-crop-name-for-any-other">Emissions:
+cropland by crop (replace the crop name for any other)</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Search in shiny</th>
+<th>What it is</th>
+<th>Unit</th>
+<th>BAU + AP, 2050</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Cropland\|By crop\|Cereals</code></td>
+<td>All cereals (rice includes its methane)</td>
+<td>Mt CO2e/yr</td>
+<td>197</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Cropland\|By crop\|Cereals\|Rice</code></td>
+<td>Rice</td>
+<td>Mt CO2e/yr</td>
+<td>90.4</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Cropland\|By crop\|Cereals\|Temperate cereals</code></td>
+<td>Wheat (and barley)</td>
+<td>Mt CO2e/yr</td>
+<td>88.5</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Cropland\|By crop\|Cereals\|Tropical cereals</code></td>
+<td>Millets and sorghum</td>
+<td>Mt CO2e/yr</td>
+<td>3.8</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Cropland\|By crop\|Cereals\|Maize</code></td>
+<td>Maize</td>
+<td>Mt CO2e/yr</td>
+<td>14.1</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Cropland\|By crop\|Other crops\|Pulses</code></td>
+<td>Pulses</td>
+<td>Mt CO2e/yr</td>
+<td>17.6</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Cropland\|By crop\|Oil crops</code></td>
+<td>All oil crops</td>
+<td>Mt CO2e/yr</td>
+<td>32.0</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Cropland\|By crop\|Oil crops\|Soybean</code></td>
+<td>Soybean</td>
+<td>Mt CO2e/yr</td>
+<td>18.0</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Cropland\|By crop\|Sugar crops</code></td>
+<td>Sugarcane</td>
+<td>Mt CO2e/yr</td>
+<td>19.6</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Cropland\|By crop\|Forage</code></td>
+<td>Fodder crops</td>
+<td>Mt CO2e/yr</td>
+<td>31.6</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Agriculture\|Cropland\|By crop\|Other crops</code></td>
+<td>Pulses, fruits, vegetables, nuts, roots</td>
+<td>Mt CO2e/yr</td>
+<td>32.1</td>
+</tr>
+</tbody>
+</table>
+<h2 id="emissions-land-and-totals">Emissions: land and totals</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Search in shiny</th>
+<th>What it is</th>
+<th>Unit</th>
+<th>BAU + AP, 2050</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Land-use change CO2</code></td>
+<td>CO2 from clearing land minus regrowth</td>
+<td>Mt CO2e/yr</td>
+<td>35.7</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Peatland and burning CH4 and N2O</code></td>
+<td>Peatland and burnt residues</td>
+<td>Mt CO2e/yr</td>
+<td>0.7</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|All land</code></td>
+<td>Agriculture + land-use change + peatland and burning</td>
+<td>Mt CO2e/yr</td>
+<td>1,351</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|Memo: climate-driven land carbon sink CO2 (not in totals)</code></td>
+<td>Carbon uptake from climate, not land use; left out of totals</td>
+<td>Mt CO2e/yr</td>
+<td>-125</td>
+</tr>
+</tbody>
+</table>
+<h2 id="emissions-ap">Emissions: AP</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Search in shiny</th>
+<th>What it is</th>
+<th>Unit</th>
+<th>BAU + AP, 2050</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>India AP\|Emissions CO2e\|AP\|Feedstock fields</code></td>
+<td>AP’s share of its feedstock crops’ cropland emissions</td>
+<td>Mt CO2e/yr</td>
+<td>20.7</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|AP\|Feedstock fields\|Pulses</code></td>
+<td>Pulses part</td>
+<td>Mt CO2e/yr</td>
+<td>8.9</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|AP\|Feedstock fields\|Soybean</code></td>
+<td>Soybean part</td>
+<td>Mt CO2e/yr</td>
+<td>7.2</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|AP\|Feedstock fields\|Sugar cane</code></td>
+<td>Sugarcane part</td>
+<td>Mt CO2e/yr</td>
+<td>4.5</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|AP\|Factory, our LCA, grid today</code></td>
+<td>Factory emissions, our LCA, today’s grid</td>
+<td>Mt CO2e/yr</td>
+<td>258</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|AP\|Factory, our LCA, grid on current-policy path</code></td>
+<td>Factory emissions, our LCA, cleaner grid</td>
+<td>Mt CO2e/yr</td>
+<td>201</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|AP\|Factory, Quorn published figure</code></td>
+<td>Factory emissions, Quorn’s figure</td>
+<td>Mt CO2e/yr</td>
+<td>32.4</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|AP\|Total, our LCA, grid today</code></td>
+<td>Fields + factory, our LCA</td>
+<td>Mt CO2e/yr</td>
+<td>278</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|AP\|Total, Quorn published figure</code></td>
+<td>Fields + factory, Quorn</td>
+<td>Mt CO2e/yr</td>
+<td>53.0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="emissions-standard-magpie-totals">Emissions: standard MAgPIE
+totals</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Search in shiny</th>
+<th>What it is</th>
+<th>Unit</th>
+<th>BAU + AP, 2050</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Emissions\|GWP100AR6\|Land</code></td>
+<td>MAgPIE’s own all-land total (Gt, same as All land above)</td>
+<td>Gt CO2e/yr</td>
+<td>1.4</td>
+</tr>
+<tr>
+<td><code>Emissions\|CH4_GWP100AR6\|Land\|+\|Agriculture</code></td>
+<td>MAgPIE’s agriculture methane</td>
+<td>Mt CO2e/yr</td>
+<td>888</td>
+</tr>
+<tr>
+<td><code>Emissions\|N2O_GWP100AR6\|Land\|+\|Agriculture</code></td>
+<td>MAgPIE’s agriculture N2O</td>
+<td>Mt CO2e/yr</td>
+<td>427</td>
+</tr>
+</tbody>
+</table>
+<h2 id="land-pulses-and-trade-replace-pulses-for-any-crop">Land, pulses
+and trade (replace Pulses for any crop)</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Search in shiny</th>
+<th>What it is</th>
+<th>Unit</th>
+<th>BAU + AP, 2050</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>India AP\|Crop area\|Pulses\|irrigated</code></td>
+<td>Irrigated pulses area</td>
+<td>Mha</td>
+<td>14.5</td>
+</tr>
+<tr>
+<td><code>India AP\|Crop area\|Pulses\|rainfed</code></td>
+<td>Rainfed pulses area</td>
+<td>Mha</td>
+<td>21.7</td>
+</tr>
+<tr>
+<td><code>India AP\|Irrigated share of crop area\|Pulses</code></td>
+<td>Irrigated share (capped: 34.87% in 2025 to 40% in 2050)</td>
+<td>share</td>
+<td>0.4</td>
+</tr>
+<tr>
+<td><code>India AP\|Realised yield\|All water\|Pulses</code></td>
+<td>Pulses yield, all land</td>
+<td>t DM per ha</td>
+<td>1.9</td>
+</tr>
+<tr>
+<td><code>India AP\|Realised yield\|Pulses\|irrigated</code></td>
+<td>Pulses yield, irrigated</td>
+<td>t DM per ha</td>
+<td>2.6</td>
+</tr>
+<tr>
+<td><code>India AP\|Realised yield\|Pulses\|rainfed</code></td>
+<td>Pulses yield, rainfed</td>
+<td>t DM per ha</td>
+<td>1.5</td>
+</tr>
+<tr>
+<td><code>India AP\|Water withdrawal\|Pulses</code></td>
+<td>Irrigation water on pulses</td>
+<td>km3</td>
+<td>34.3</td>
+</tr>
+<tr>
+<td><code>India AP\|Net exports\|Pulses</code></td>
+<td>Pulses net exports (negative = net imports)</td>
+<td>Mt DM</td>
+<td>-8.7</td>
+</tr>
+<tr>
+<td><code>India AP\|Emergency import\|Pulses</code></td>
+<td>Imports beyond the trade limit (should be 0)</td>
+<td>Mt DM</td>
+<td>0.0</td>
+</tr>
+<tr>
+<td><code>Resources\|Land Cover\|+\|Cropland</code></td>
+<td>Total cropland</td>
+<td>million ha</td>
+<td>172</td>
+</tr>
+<tr>
+<td><code>Resources\|Land Cover\|+\|Forest</code></td>
+<td>Total forest</td>
+<td>million ha</td>
+<td>72.1</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-the-numbers-fit-together">How the numbers fit together</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Check</th>
+<th>2050, BAU plus AP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Livestock + Cropland = Agriculture</td>
+<td>999 + 316 = 1,315</td>
+</tr>
+<tr>
+<td>Crop groups add up to Cropland</td>
+<td>Cereals, oil crops, fodder, other crops, sugar crops and bioenergy
+crops sum to 316</td>
+</tr>
+<tr>
+<td>All land = Agriculture + land-use change + peatland and burning</td>
+<td>1,315 + 36 + 1 = 1,351</td>
+</tr>
+<tr>
+<td>AP made = AP eaten + losses</td>
+<td>53.0 = 52.5 + 0.5</td>
+</tr>
+</tbody>
+</table>
+<p>Notes on method: - <strong>Cropland by crop:</strong> MAgPIE’s
+per-crop N2O does not add up to the cropland soil total, so it is used
+only to split that total between crops. Rice also gets all rice methane.
+- <strong>AP feedstock fields:</strong> each feedstock crop’s cropland
+emissions times AP’s share of that crop’s domestic use. - <strong>AP
+factory:</strong> AP protein eaten times kg CO2e per kg protein: 8.77 on
+our LCA with today’s grid, falling to 6.85 by 2050 on a cleaner grid,
+and 1.10 on Quorn’s published figure (Carbon Trust 2023). - <strong>Land
+cleared for AP feedstock:</strong> not allocated to AP. It shows as the
+difference between the AP run and its twin without AP.</p>
+<h2 id="terms">Terms</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mt DM</td>
+<td>Million tonnes of dry matter, MAgPIE’s unit for all commodities</td>
+</tr>
+<tr>
+<td>CO2e, GWP100 AR6</td>
+<td>Other gases converted to the CO2 with the same warming over 100
+years, IPCC Sixth Assessment factors (methane 27, nitrous oxide
+273)</td>
+</tr>
+<tr>
+<td>Enteric fermentation</td>
+<td>Methane from microbes digesting feed in cattle, buffalo, sheep and
+goats</td>
+</tr>
+<tr>
+<td>Manure management</td>
+<td>Emissions from manure while stored, before it reaches a field</td>
+</tr>
+<tr>
+<td>Land-use change CO2</td>
+<td>CO2 released or taken up when land changes use, for example forest
+to cropland</td>
+</tr>
+<tr>
+<td>Twin</td>
+<td>The same run without AP; AP’s effect is the AP run minus its
+twin</td>
+</tr>
+<tr>
+<td>Net trade bound</td>
+<td>India’s net trade in each commodity and year held to the free-trade
+BAU run’s path</td>
+</tr>
+<tr>
+<td>Emergency import</td>
+<td>Imports beyond the trade bound at a very high cost; should be
+zero</td>
+</tr>
+<tr>
+<td>Irrigated share cap</td>
+<td>Pulses irrigated area at most 34.87% of pulses area in 2025
+(Agricultural Statistics at a Glance 2024-25, 2023-24), rising to 40% by
+2050</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>
