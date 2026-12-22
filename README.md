@@ -4,6 +4,6 @@ Interactive viewer of CEEW working results: MAgPIE 4.14.2 runs of vegetarian ICM
 
 Open index.html through GitHub Pages; no installation needed.
 
-## Latest runs (b25, 17 runs)
+## Latest runs (b26, 22 December 2026)
 
-`shiny/` is PIK's MAgPIE results viewer (shinyresults) running in the browser, with all 17 b25 runs: business as usual, ICMR-NIN vegetarian and non-vegetarian plates at 2,000, 2,400 and 2,700 kcal, and EAT-Lancet, each with and without AP. It takes one to two minutes to start. `glossary.html` explains the runs, how to use the viewer and where to find each variable.
+`shiny/` is PIK's MAgPIE results viewer (shinyresults) running in the browser, with 17 runs to 2050: business as usual, ICMR-NIN vegetarian and non-vegetarian plates at 2,000, 2,400 and 2,700 kcal, and EAT-Lancet, each with and without AP. It takes one to two minutes to start. `glossary.html` explains the runs, how to use the viewer and where to find each variable.

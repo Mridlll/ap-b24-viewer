@@ -67,8 +67,8 @@ route)</strong>.</p>
 <h2 id="the-three-bau-runs">The three BAU runs</h2>
 <p>All three runs are the same business-as-usual future: MAgPIE’s
 middle-of-the-road path (SSP2) for population, income and diets, with
-yields that rise as the model invests in them. They differ only in how
-India trades and whether AP is in the diet.</p>
+yields that rise as the model invests in them. They differ in how India
+trades and whether AP is in the diet.</p>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -80,165 +80,85 @@ India trades and whether AP is in the diet.</p>
 <tr>
 <th></th>
 <th>Free BAU</th>
-<th>Bounded BAU</th>
-<th>Bounded BAU plus AP</th>
+<th>BAU</th>
+<th>BAU plus AP</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Shown in shiny as</td>
+<td>Shown in the viewer as</td>
 <td><code>b25_bau_free</code></td>
-<td><code>b25_bau_null</code></td>
-<td><code>b25_bau_ap</code></td>
+<td><code>b26_bau_null</code></td>
+<td><code>b26_bau_ap</code></td>
 </tr>
 <tr>
 <td>Role</td>
-<td>Reference: sets India’s trade path</td>
+<td>Reference: sets the import volumes</td>
 <td>Twin for BAU plus AP</td>
 <td>The AP scenario</td>
 </tr>
 <tr>
 <td>Diet</td>
-<td>MAgPIE’s own SSP2 diet</td>
-<td>Same diet as Free BAU, fed in as a fixed path</td>
+<td>MAgPIE’s SSP2 diet</td>
+<td>Same diet, fed in as a fixed path</td>
 <td>Same, with AP replacing 250 kcal of staples by 2050</td>
 </tr>
 <tr>
-<td>India’s trade</td>
-<td>MAgPIE’s default trade, no limits added</td>
-<td>Net trade held to Free BAU’s, each commodity and year</td>
-<td>Same as Bounded BAU</td>
-</tr>
-<tr>
-<td>Emergency imports</td>
-<td>Not used</td>
-<td>Allowed at a very high cost, so any breach shows</td>
-<td>Same</td>
-</tr>
-<tr>
-<td>Pulses irrigation cap</td>
-<td>On</td>
-<td>On</td>
-<td>On</td>
+<td>India’s imports</td>
+<td>MAgPIE’s default trade</td>
+<td>At most Free BAU’s, each commodity and year</td>
+<td>At most the BAU run’s</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Free BAU.</strong> MAgPIE run with its own settings: India
-trades as the model’s default trade rules allow, and diets follow
-MAgPIE’s SSP2 path. It answers “what does India produce, trade and emit
-if nothing is changed?” Its year-by-year net trade becomes the limit for
-every other run.</p>
-<p><strong>Bounded BAU.</strong> The same diet as Free BAU, but India’s
-net trade in every commodity and every year is held to the Free BAU
-path. Where Free BAU imports, this run may import up to that amount and
-no more; where Free BAU exports, it must export at least that amount.
-Exports of by-products (oilcakes, brans, molasses, oils, sugar, ethanol)
-are optional. It should come out almost identical to Free BAU, which
-checks that the bounding does not distort the baseline. In 2050 its
-cropland is within 0.05 Mha of Free BAU’s.</p>
-<p><strong>Bounded BAU plus AP.</strong> Bounded BAU with AP added to
-the diet: AP rises from 2030 to 250 kcal a person a day in 2050 and
-replaces the same calories from staples, so total intake is unchanged.
-Trade is held to the same Free BAU path, so the pulses, soybean and
-sugarcane that AP needs must be grown in India rather than imported.
-AP’s effect on any variable is this run minus Bounded BAU.</p>
-<p>Why two bounded runs, not just Free BAU as the twin: comparing BAU
-plus AP against Free BAU would mix the effect of AP with the effect of
-switching India from free to fixed trade. Comparing it against Bounded
-BAU leaves AP as the only difference.</p>
+<p>Free BAU was run in the previous batch and is unchanged. AP’s effect
+on any variable is BAU plus AP minus BAU. Compare with BAU, because Free
+BAU also differs in its trade rule.</p>
+<h2 id="how-imports-work-in-these-runs">How imports work in these
+runs</h2>
 <table>
 <colgroup>
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
+<col style="width: 50%" />
+<col style="width: 50%" />
 </colgroup>
 <thead>
 <tr>
-<th>Setting (in shiny, run settings)</th>
-<th>Free BAU</th>
-<th>Bounded BAU</th>
-<th>Bounded BAU plus AP</th>
-<th>What it means</th>
+<th>Run</th>
+<th>Imports of each commodity, each year from 2025</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>trade</code></td>
-<td><code>selfsuff_reduced</code></td>
-<td><code>exo</code></td>
-<td><code>exo</code></td>
-<td>MAgPIE default trade rules, or net trade fixed from outside</td>
+<td>BAU</td>
+<td>At most the Free BAU volume</td>
 </tr>
 <tr>
-<td><code>s21_cost_import_ind</code></td>
-<td></td>
-<td>20,000</td>
-<td>20,000</td>
-<td>Cost of an emergency import, USD per t; set high so it is a last
-resort</td>
+<td>ICMR-NIN plates and EAT-Lancet, without AP</td>
+<td>At most the smaller of the BAU volume and BAU’s import share of that
+diet’s demand</td>
 </tr>
 <tr>
-<td><code>s15_exo_diet</code></td>
-<td>0</td>
-<td>2</td>
-<td>2</td>
-<td>0 = MAgPIE computes the diet; 2 = diet fed in from outside</td>
-</tr>
-<tr>
-<td><code>s15_exo_scp</code></td>
-<td>(not used)</td>
-<td>0</td>
-<td>1</td>
-<td>1 = AP in the diet</td>
-</tr>
-<tr>
-<td><code>s15_exo_foodscen_start</code> / <code>_target</code></td>
-<td></td>
-<td>2030 / 2050</td>
-<td>2030 / 2050</td>
-<td>AP phases in from 2030 and is full in 2050</td>
-</tr>
-<tr>
-<td><code>tc</code></td>
-<td><code>endo_jan22</code></td>
-<td><code>endo_jan22</code></td>
-<td><code>endo_jan22</code></td>
-<td>Yields rise as the model invests in research</td>
-</tr>
-<tr>
-<td><code>s30_puls_irr_cap_ind</code></td>
-<td>1</td>
-<td>1</td>
-<td>1</td>
-<td>Pulses irrigation cap on</td>
-</tr>
-<tr>
-<td><code>s30_puls_irr_share_start</code> / <code>_end</code></td>
-<td>0.3487 / 0.40</td>
-<td>same</td>
-<td>same</td>
-<td>Irrigated share of pulses area at most 34.87% in 2025, rising to 40%
-in 2050</td>
-</tr>
-<tr>
-<td><code>s15_elastic_demand</code></td>
-<td>0</td>
-<td>0</td>
-<td>0</td>
-<td>Food demand does not respond to prices</td>
+<td>Every run with AP</td>
+<td>At most what the same run without AP imported, so AP brings no extra
+imports</td>
 </tr>
 </tbody>
 </table>
+<p>A diet that needs less of a commodity therefore imports less of it.
+In 2050 India imports 13.8 Mt of soybean in BAU and 1.7 Mt on the 2,400
+kcal vegetarian plate. Exports follow BAU; exports of by-products
+(oilcakes, brans, molasses, oils, sugar, ethanol) are optional. Imports
+beyond these limits are possible only at a very high cost and are zero
+in every run.</p>
+<p>Runs are shown to 2050.</p>
 <h2 id="all-17-runs">All 17 runs</h2>
-<p>Every run except Free BAU uses the same bounded trade and the same
-pulses irrigation cap. The plate runs replace the BAU diet with an
-ICMR-NIN My Plate (Dietary Guidelines for Indians 2024) at the calorie
-level shown. In every AP run, AP replaces staple calories from 2030,
-reaching the amount shown in 2050; total calories do not change. Each AP
-run’s twin is the same run without AP, and AP’s effect is the AP run
-minus its twin.</p>
+<p>Every run uses the same pulses irrigation cap, and every run except
+Free BAU follows the import rules above. The plate runs replace the BAU
+diet with an ICMR-NIN My Plate (Dietary Guidelines for Indians 2024) at
+the calorie level shown. In every AP run, AP replaces staple calories
+from 2030, reaching the amount shown in 2050; total calories do not
+change. Each AP run’s twin is the same run without AP, and AP’s effect
+is the AP run minus its twin.</p>
 <table>
 <colgroup>
 <col style="width: 20%" />
@@ -265,68 +185,68 @@ minus its twin.</p>
 <td></td>
 </tr>
 <tr>
-<td>Business as usual, bounded trade</td>
+<td>Business as usual</td>
 <td>MAgPIE’s SSP2 diet (2,308)</td>
-<td><code>b25_bau_null</code></td>
-<td><code>b25_bau_ap</code></td>
+<td><code>b26_bau_null</code></td>
+<td><code>b26_bau_ap</code></td>
 <td>250</td>
 </tr>
 <tr>
 <td>ICMR-NIN vegetarian plate, reference activity</td>
 <td>2,000</td>
-<td><code>b25_veg2000</code></td>
-<td><code>b25_veg2000_ap</code></td>
+<td><code>b26_veg2000</code></td>
+<td><code>b26_veg2000_ap</code></td>
 <td>150</td>
 </tr>
 <tr>
 <td>ICMR-NIN vegetarian plate, moderate activity</td>
 <td>2,400</td>
-<td><code>b25_veg2400</code></td>
-<td><code>b25_veg2400_ap</code></td>
+<td><code>b26_veg2400</code></td>
+<td><code>b26_veg2400_ap</code></td>
 <td>250</td>
 </tr>
 <tr>
 <td>ICMR-NIN vegetarian plate, high activity</td>
 <td>2,700</td>
-<td><code>b25_veg2700</code></td>
-<td><code>b25_veg2700_ap</code></td>
+<td><code>b26_veg2700</code></td>
+<td><code>b26_veg2700_ap</code></td>
 <td>350</td>
 </tr>
 <tr>
 <td>ICMR-NIN non-vegetarian plate, reference activity</td>
 <td>2,000</td>
-<td><code>b25_nv2000</code></td>
-<td><code>b25_nv2000_ap</code></td>
+<td><code>b26_nv2000</code></td>
+<td><code>b26_nv2000_ap</code></td>
 <td>150</td>
 </tr>
 <tr>
 <td>ICMR-NIN non-vegetarian plate, moderate activity</td>
 <td>2,400</td>
-<td><code>b25_nv2400</code></td>
-<td><code>b25_nv2400_ap</code></td>
+<td><code>b26_nv2400</code></td>
+<td><code>b26_nv2400_ap</code></td>
 <td>250</td>
 </tr>
 <tr>
 <td>ICMR-NIN non-vegetarian plate, high activity</td>
 <td>2,700</td>
-<td><code>b25_nv2700</code></td>
-<td><code>b25_nv2700_ap</code></td>
+<td><code>b26_nv2700</code></td>
+<td><code>b26_nv2700_ap</code></td>
 <td>350</td>
 </tr>
 <tr>
 <td>EAT-Lancet planetary health diet (2019)</td>
 <td>About 2,275: India’s population need at a healthy body weight, below
 the Commission’s 2,500 kcal adult reference</td>
-<td><code>b25_eat</code></td>
-<td><code>b25_eat_ap</code></td>
+<td><code>b26_eat</code></td>
+<td><code>b26_eat_ap</code></td>
 <td>250</td>
 </tr>
 </tbody>
 </table>
 <p>The 2,000 kcal plates are shown for comparison; they fall short of
 what an active adult needs.</p>
-<p>The example values in the tables below are for India in 2050 in
-Bounded BAU plus AP (<code>b25_bau_ap</code>).</p>
+<p>The example values in the tables below are for India in 2050 in BAU
+plus AP (<code>b26_bau_ap</code>).</p>
 <h2 id="ap-in-diets">AP in diets</h2>
 <table>
 <colgroup>
@@ -521,7 +441,7 @@ by use (any crop: replace Pulses with Rice, Soybean, Sugar cane, Dairy,
 <td><code>India AP\|Emissions CO2e\|Agriculture\|CH4</code></td>
 <td>Methane part</td>
 <td>Mt CO2e/yr</td>
-<td>888</td>
+<td>889</td>
 </tr>
 <tr>
 <td><code>India AP\|Emissions CO2e\|Agriculture\|N2O</code></td>
@@ -710,7 +630,7 @@ cropland by crop (replace the crop name for any other)</h2>
 <td><code>India AP\|Emissions CO2e\|Land-use change CO2</code></td>
 <td>CO2 from clearing land minus regrowth</td>
 <td>Mt CO2e/yr</td>
-<td>35.7</td>
+<td>31.5</td>
 </tr>
 <tr>
 <td><code>India AP\|Emissions CO2e\|Peatland and burning CH4 and N2O</code></td>
@@ -722,7 +642,7 @@ cropland by crop (replace the crop name for any other)</h2>
 <td><code>India AP\|Emissions CO2e\|All land</code></td>
 <td>Agriculture + land-use change + peatland and burning</td>
 <td>Mt CO2e/yr</td>
-<td>1,351</td>
+<td>1,347</td>
 </tr>
 <tr>
 <td><code>India AP\|Emissions CO2e\|Memo: climate-driven land carbon sink CO2 (not in totals)</code></td>
@@ -774,34 +694,41 @@ cropland by crop (replace the crop name for any other)</h2>
 <td>4.5</td>
 </tr>
 <tr>
-<td><code>India AP\|Emissions CO2e\|AP\|Factory, our LCA, grid today</code></td>
-<td>Factory emissions, our LCA, today’s grid</td>
+<td><code>India AP\|Emissions CO2e\|AP\|Factory, today&#39;s grid</code></td>
+<td>Factory emissions if the grid stays as it is today (0.71 kg CO2 per
+kWh)</td>
 <td>Mt CO2e/yr</td>
-<td>258</td>
+<td>101</td>
 </tr>
 <tr>
-<td><code>India AP\|Emissions CO2e\|AP\|Factory, our LCA, grid on current-policy path</code></td>
-<td>Factory emissions, our LCA, cleaner grid</td>
+<td><code>India AP\|Emissions CO2e\|AP\|Factory, NITI Aayog current policy grid</code></td>
+<td>Factory emissions, grid falling to 0.33 by 2050</td>
 <td>Mt CO2e/yr</td>
-<td>201</td>
+<td>69.1</td>
 </tr>
 <tr>
-<td><code>India AP\|Emissions CO2e\|AP\|Factory, Quorn published figure</code></td>
-<td>Factory emissions, Quorn’s figure</td>
+<td><code>India AP\|Emissions CO2e\|AP\|Factory, NITI Aayog net zero grid</code></td>
+<td>Factory emissions, grid falling to 0.26 by 2050</td>
 <td>Mt CO2e/yr</td>
-<td>32.4</td>
+<td>63.2</td>
 </tr>
 <tr>
-<td><code>India AP\|Emissions CO2e\|AP\|Total, our LCA, grid today</code></td>
-<td>Fields + factory, our LCA</td>
+<td><code>India AP\|Emissions CO2e\|AP\|Factory, clean grid</code></td>
+<td>Factory emissions, renewable power and recovered steam</td>
 <td>Mt CO2e/yr</td>
-<td>278</td>
+<td>32.6</td>
 </tr>
 <tr>
-<td><code>India AP\|Emissions CO2e\|AP\|Total, Quorn published figure</code></td>
-<td>Fields + factory, Quorn</td>
+<td><code>India AP\|Emissions CO2e\|All land plus AP factory, today&#39;s grid</code></td>
+<td>All land + factory, today’s grid</td>
 <td>Mt CO2e/yr</td>
-<td>53.0</td>
+<td>1,448</td>
+</tr>
+<tr>
+<td><code>India AP\|Emissions CO2e\|All land plus AP factory, clean grid</code></td>
+<td>All land + factory, clean grid</td>
+<td>Mt CO2e/yr</td>
+<td>1,380</td>
 </tr>
 </tbody>
 </table>
@@ -827,13 +754,13 @@ totals</h2>
 <td><code>Emissions\|GWP100AR6\|Land</code></td>
 <td>MAgPIE’s own all-land total (Gt, same as All land above)</td>
 <td>Gt CO2e/yr</td>
-<td>1.4</td>
+<td>1.3</td>
 </tr>
 <tr>
 <td><code>Emissions\|CH4_GWP100AR6\|Land\|+\|Agriculture</code></td>
 <td>MAgPIE’s agriculture methane</td>
 <td>Mt CO2e/yr</td>
-<td>888</td>
+<td>889</td>
 </tr>
 <tr>
 <td><code>Emissions\|N2O_GWP100AR6\|Land\|+\|Agriculture</code></td>
@@ -911,7 +838,7 @@ and trade (replace Pulses for any crop)</h2>
 </tr>
 <tr>
 <td><code>India AP\|Emergency import\|Pulses</code></td>
-<td>Imports beyond the trade limit (should be 0)</td>
+<td>Imports beyond the import limit (should be 0)</td>
 <td>Mt DM</td>
 <td>0.0</td>
 </tr>
@@ -925,7 +852,7 @@ and trade (replace Pulses for any crop)</h2>
 <td><code>Resources\|Land Cover\|+\|Forest</code></td>
 <td>Total forest</td>
 <td>million ha</td>
-<td>72.1</td>
+<td>71.9</td>
 </tr>
 </tbody>
 </table>
@@ -953,7 +880,7 @@ crops sum to 316</td>
 </tr>
 <tr>
 <td>All land = Agriculture + land-use change + peatland and burning</td>
-<td>1,315 + 36 + 1 = 1,351</td>
+<td>1,315 + 32 + 1 = 1,347</td>
 </tr>
 <tr>
 <td>AP made = AP eaten + losses</td>
@@ -966,11 +893,16 @@ per-crop N2O does not add up to the cropland soil total, so it is used
 only to split that total between crops. Rice also gets all rice methane.
 - <strong>AP feedstock fields:</strong> each feedstock crop’s cropland
 emissions times AP’s share of that crop’s domestic use. - <strong>AP
-factory:</strong> AP protein eaten times kg CO2e per kg protein: 8.77 on
-our LCA with today’s grid, falling to 6.85 by 2050 on a cleaner grid,
-and 1.10 on Quorn’s published figure (Carbon Trust 2023). - <strong>Land
-cleared for AP feedstock:</strong> not allocated to AP. It shows as the
-difference between the AP run and its twin without AP.</p>
+factory:</strong> AP protein produced times kg CO2e per kg of protein:
+3.41 on today’s grid, falling by 2050 to 2.33 (NITI Aayog current
+policy) or 2.13 (net zero), and 1.10 with renewable power and recovered
+steam. Processing and fermentation only, with mycoprotein grown on cane
+sugar. - <strong>Totals with AP:</strong> feedstock fields are already
+inside Agriculture and All land, so “All land plus AP factory” adds only
+the factory. - <strong>AP feedstock:</strong> soybean, pulses and
+sugarcane only. - <strong>Land cleared for AP feedstock:</strong> not
+allocated to AP. It shows as the difference between the AP run and its
+twin without AP.</p>
 <h2 id="terms">Terms</h2>
 <table>
 <colgroup>
@@ -1014,13 +946,13 @@ to cropland</td>
 twin</td>
 </tr>
 <tr>
-<td>Net trade bound</td>
-<td>India’s net trade in each commodity and year held to the free-trade
-BAU run’s path</td>
+<td>Import limit</td>
+<td>The most India can import of a commodity in a year; see How imports
+work in these runs</td>
 </tr>
 <tr>
 <td>Emergency import</td>
-<td>Imports beyond the trade bound at a very high cost; should be
+<td>Imports beyond the import limit at a very high cost; should be
 zero</td>
 </tr>
 <tr>
